@@ -1,0 +1,83 @@
+{
+  "schema": "ideapad-4fan-v1",
+  "laptop": "IdeaPad Gaming 3 15IAH7 (82S9)",
+  "enclosureMode": "sealed",
+  "boxTiltDeg": -10,
+  "canopyHeightMm": 76,
+  "fanThicknessMm": 25,
+  "divider": false,
+  "standoffs": true,
+  "openBottom": false,
+  "podEnabled": true,
+  "ssd": {
+    "x": 0,
+    "z": -56,
+    "rotated": false
+  },
+  "fans": [
+    {
+      "id": "fan0",
+      "cx": -82,
+      "cz": -60,
+      "dir": "in"
+    },
+    {
+      "id": "fan1",
+      "cx": 82,
+      "cz": -60,
+      "dir": "in"
+    },
+    {
+      "id": "fan2",
+      "cx": -82,
+      "cz": 42,
+      "dir": "in"
+    },
+    {
+      "id": "fan3",
+      "cx": 82,
+      "cz": 42,
+      "dir": "in"
+    }
+  ],
+  "pod": {
+    "side": "right",
+    "z": 40
+  },
+  "legsZ": {
+    "rear": -100,
+    "front": 78
+  },
+  "cutouts": [
+    {
+      "id": "cut1",
+      "wall": "rear",
+      "pos": -17,
+      "width": 16,
+      "height": 14,
+      "elev": 0,
+      "kind": "cable",
+      "label": "Rãnh cáp USB-C SSD"
+    },
+    {
+      "id": "cut2",
+      "wall": "front",
+      "pos": 0,
+      "width": 76,
+      "height": 14,
+      "elev": 7,
+      "kind": "vent",
+      "label": "Khe xả áp dư"
+    }
+  ],
+  "metrics": {
+    "totalScore": 98,
+    "cpuScore": 96,
+    "ssdScore": 100,
+    "airflowHealth": 100,
+    "effectiveVentAreaMm2": 1064,
+    "ssdClearanceMm": 33.8,
+    "ssdCenterClearanceMm": 39.1,
+    "ssdLimitingEdge": "mép trước"
+  }
+}

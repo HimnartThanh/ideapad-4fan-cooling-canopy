@@ -1,0 +1,165 @@
+// ============================================================================
+// Parametric 3D Printable Cooling Canopy — IdeaPad Gaming 3 15IAH7 (82S9)
+// Auto-generated 1:1 from live 3D viewer state (1 unit = 1 mm)
+// Coordinate mapping: X = width, Y = front(+) / rear(-), Z = height up
+// ============================================================================
+
+part = "all"; // "all" | "left" | "right" | "divider" | "standoffs"
+$fn = 64;
+
+enclosure_mode = "sealed"; // "sealed" | "open"
+box_half_w = 166;
+box_z0 = -108;
+box_z1 = 98;
+wall_t = 3.2;
+plate_t = 4;
+box_tilt = -10; // deg (negative = rear higher)
+mid_h = 42.2;
+canopy_h = 76;
+bridge_half_w = 198;
+bridge_z0 = -112;
+bridge_z1 = 90;
+legs_rear_y = -100;
+legs_front_y = 78;
+divider_enabled = false;
+divider_y = -11;
+
+fan_bore_d = 76;
+fan_pitch = 71.5;
+m4_hole_d = 4.4;
+
+// Fan centers [cx, cz] (cz maps to OpenSCAD Y)
+fans = [
+  [-82, -60] // fan0: in,
+  [82, -60] // fan1: in,
+  [-82, 42] // fan2: in,
+  [82, 42] // fan3: in
+];
+
+// Wall cutouts [wall, pos, width, height, elev]
+cutouts = [
+  ["rear", -17, 16, 14, 0] // cable,
+  ["front", 0, 76, 14, 7] // vent
+];
+
+function roof_z(y) = mid_h + y * tan(box_tilt);
+
+module fan_cutouts_at_roof(use_slope) {
+  for (f = fans) {
+    fz = use_slope ? roof_z(f[1]) : canopy_h;
+    ang = use_slope ? box_tilt : 0;
+    translate([f[0], f[1], fz])
+      rotate([ang, 0, 0]) {
+        cylinder(d = fan_bore_d, h = 40, center = true);
+        for (sx = [-1, 1], sy = [-1, 1])
+          translate([sx * fan_pitch / 2, sy * fan_pitch / 2, 0])
+            cylinder(d = m4_hole_d, h = 40, center = true);
+      }
+  }
+}
+
+module wall_cutouts() {
+  for (c = cutouts) {
+    w = c[0]; pos = c[1]; cw = c[2]; ch = c[3]; elev = c[4];
+    top_lim = (w == "rear" ? roof_z(box_z0) : (w == "front" ? roof_z(box_z1) : min(roof_z(pos - cw / 2), roof_z(pos + cw / 2)))) - 3;
+    eff_top = min(elev + ch, top_lim);
+    if (eff_top > elev + 0.5) {
+      cut_z0 = (elev == 0) ? -2 : elev;
+      cut_h = (elev == 0) ? (eff_top + 2) : (eff_top - elev);
+      if (w == "rear")
+        translate([pos - cw / 2, box_z0 - 2, cut_z0]) cube([cw, wall_t + 6, cut_h]);
+      else if (w == "front")
+        translate([pos - cw / 2, box_z1 - wall_t - 4, cut_z0]) cube([cw, wall_t + 6, cut_h]);
+      else if (w == "left")
+        translate([-box_half_w - 2, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);
+      else
+        translate([box_half_w - wall_t - 4, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);
+    }
+  }
+}
+
+module sealed_box_solid() {
+  difference() {
+    union() {
+      intersection() {
+        translate([-box_half_w, box_z0, 0])
+          cube([box_half_w * 2, box_z1 - box_z0, mid_h + 140]);
+        translate([0, 0, mid_h + plate_t / cos(box_tilt)])
+          rotate([box_tilt, 0, 0])
+            translate([-box_half_w - 5, -220, -320])
+              cube([box_half_w * 2 + 10, 440, 320]);
+      }
+      // 4 Flush Retention Clip Flanges at Base (Z = 0..4)
+      for (sx = [-1, 1], cy = [-55, 45])
+        translate([sx < 0 ? (-box_half_w - 8) : box_half_w, cy - 8, 0])
+          cube([8, 16, 4]);
+    }
+    // Hollow inner plenum
+    intersection() {
+      translate([-box_half_w + wall_t, box_z0 + wall_t, -2])
+        cube([(box_half_w - wall_t) * 2, (box_z1 - box_z0) - wall_t * 2, mid_h + 140]);
+      translate([0, 0, mid_h])
+        rotate([box_tilt, 0, 0])
+          translate([-box_half_w - 5, -220, -320])
+            cube([box_half_w * 2 + 10, 440, 320]);
+    }
+    fan_cutouts_at_roof(true);
+    wall_cutouts();
+  }
+}
+
+module divider_plate() {
+  intersection() {
+    translate([-box_half_w + wall_t - 0.5, divider_y - wall_t / 2, 0])
+      cube([(box_half_w - wall_t) * 2 + 1, wall_t, mid_h + 140]);
+    translate([0, 0, mid_h + 0.5])
+      rotate([box_tilt, 0, 0])
+        translate([-box_half_w - 5, -220, -320])
+          cube([box_half_w * 2 + 10, 440, 320]);
+  }
+}
+
+module open_bridge_solid() {
+  difference() {
+    union() {
+      translate([-bridge_half_w, bridge_z0, canopy_h])
+        cube([bridge_half_w * 2, bridge_z1 - bridge_z0, plate_t]);
+      for (sx = [-1, 1], ly = [legs_rear_y, legs_front_y])
+        translate([sx < 0 ? (-bridge_half_w) : (bridge_half_w - 12), ly - 8, 0])
+          cube([12, 16, canopy_h]);
+    }
+    fan_cutouts_at_roof(false);
+  }
+}
+
+module keyboard_standoffs() {
+  for (px = [-140, 116], py = [-96, 86])
+    translate([px, py, 0]) cube([24, 24, 8]);
+}
+
+module assembly_body() {
+  if (enclosure_mode == "sealed") {
+    sealed_box_solid();
+    if (divider_enabled) divider_plate();
+  } else {
+    open_bridge_solid();
+  }
+}
+
+if (part == "all") {
+  assembly_body();
+} else if (part == "left") {
+  intersection() {
+    assembly_body();
+    translate([-500, -500, -50]) cube([500, 1000, 500]);
+  }
+} else if (part == "right") {
+  intersection() {
+    assembly_body();
+    translate([0, -500, -50]) cube([500, 1000, 500]);
+  }
+} else if (part == "divider") {
+  divider_plate();
+} else if (part == "standoffs") {
+  keyboard_standoffs();
+}
