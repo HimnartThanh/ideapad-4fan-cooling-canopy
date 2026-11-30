@@ -1,8 +1,9 @@
-"""Generate verified, watertight, 220x220-ready binary STL files from user_config.json."""
+"""Generate verified, watertight, 220x220-ready STL and Bambu 3MF files from user_config.json."""
 
 from pathlib import Path
 import json
 import math
+import zipfile
 import numpy as np
 from PIL import Image, ImageDraw
 import manifold3d as m3d
@@ -11,6 +12,7 @@ import trimesh
 REPO_DIR = Path(__file__).resolve().parent.parent
 CFG_PATH = REPO_DIR / "user_config.json"
 STL_DIR = REPO_DIR / "stl"
+THREEMF_DIR = REPO_DIR / "3mf"
 SCRATCH_PREVIEW = Path(
     r"C:\Users\User\.gemini\antigravity\brain\daeb4059-0cb1-4540-81d2-e89dbfa9cf6e\scratch\stl_preview.png"
 )
@@ -179,6 +181,7 @@ def render_shaded_quadrant(
 def main() -> None:
     cfg = json.loads(CFG_PATH.read_text(encoding="utf-8"))
     STL_DIR.mkdir(parents=True, exist_ok=True)
+    THREEMF_DIR.mkdir(parents=True, exist_ok=True)
     SCRATCH_PREVIEW.parent.mkdir(parents=True, exist_ok=True)
 
     box_tilt = float(cfg["boxTiltDeg"])
@@ -438,6 +441,73 @@ def main() -> None:
             }
         )
 
+    # 8b. Export Bambu Studio ready .3mf files (unit="millimeter") & verify XML + reloaded scenes
+    def export_and_verify_3mf(fname: str, items: list[tuple[str, trimesh.Trimesh]]) -> dict:
+        sc = trimesh.Scene()
+        for obj_name, obj_mesh in items:
+            sc.add_geometry(obj_mesh.copy(), node_name=obj_name, geom_name=obj_name)
+        sc.units = "mm"
+        out_path = THREEMF_DIR / fname
+        data = sc.export(file_type="3mf")
+        out_path.write_bytes(data)
+
+        with zipfile.ZipFile(out_path, "r") as zf:
+            names = zf.namelist()
+            assert "3D/3dmodel.model" in names, f"{fname} missing 3D/3dmodel.model"
+            xml_text = zf.read("3D/3dmodel.model").decode("utf-8")
+            assert 'unit="millimeter"' in xml_text, f"{fname} missing unit=millimeter in XML"
+            for obj_name, _ in items:
+                assert f'name="{obj_name}"' in xml_text, f"{fname} missing object name {obj_name}"
+
+        reloaded_sc = trimesh.load(str(out_path), force="scene")
+        assert len(reloaded_sc.geometry) == len(items), (
+            f"{fname} expected {len(items)} objects, got {len(reloaded_sc.geometry)}"
+        )
+        obj_summaries = []
+        for g_name, geom in reloaded_sc.geometry.items():
+            assert geom.is_watertight, f"{fname}:{g_name} is NOT watertight!"
+            assert geom.volume > 0.0, f"{fname}:{g_name} has non-positive volume!"
+            bmin, bmax = geom.bounds
+            assert abs(bmin[2]) < 0.02, f"{fname}:{g_name} min_z = {bmin[2]:.4f}, expected ~0.0"
+            dims = bmax - bmin
+            obj_summaries.append({
+                "name": g_name,
+                "dims_mm": [round(float(x), 2) for x in dims],
+                "min_z": round(float(bmin[2]), 3),
+                "watertight": bool(geom.is_watertight),
+            })
+
+        return {
+            "file": fname,
+            "bytes": int(out_path.stat().st_size),
+            "object_count": len(obj_summaries),
+            "objects": obj_summaries,
+        }
+
+    m_left_3mf = loaded_meshes["01_canopy_left_print.stl"]
+    m_right_3mf = loaded_meshes["02_canopy_right_print.stl"]
+    m_stands_3mf = loaded_meshes["03_keyboard_standoffs_x4.stl"]
+
+    m_right_shifted = m_right_3mf.copy()
+    m_right_shifted.apply_translation((200.0, 0.0, 0.0))
+    m_stands_shifted = m_stands_3mf.copy()
+    m_stands_shifted.apply_translation((-150.0, 0.0, 0.0))
+
+    threemf_specs = [
+        ("01_canopy_left_print.3mf", [("canopy_left_print", m_left_3mf)]),
+        ("02_canopy_right_print.3mf", [("canopy_right_print", m_right_3mf)]),
+        ("03_keyboard_standoffs_x4.3mf", [("keyboard_standoffs_x4", m_stands_3mf)]),
+        (
+            "ideapad_4fan_all_parts_bambu.3mf",
+            [
+                ("canopy_left_print", m_left_3mf),
+                ("canopy_right_print", m_right_shifted),
+                ("keyboard_standoffs_x4", m_stands_shifted),
+            ],
+        ),
+    ]
+    threemf_report = [export_and_verify_3mf(fn, objs) for fn, objs in threemf_specs]
+
     # 9. Render 2x2 verification PNG for visual inspection
     lm_upright = manifold_to_trimesh(left_half)
     rm_upright = manifold_to_trimesh(right_half)
@@ -479,6 +549,7 @@ def main() -> None:
         "overlap_vol": overlap_vol,
         "ssd_min_clearance_mm": round(calc_min_clr, 2),
         "exports": report,
+        "threemf_exports": threemf_report,
         "preview_png": str(SCRATCH_PREVIEW)
     }, indent=2))
 
