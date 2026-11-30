@@ -70,6 +70,21 @@
       "label": "Khe xả áp dư"
     }
   ],
+  "joint": {
+    "type": "dovetail",
+    "count": 3,
+    "ys": [
+      -88,
+      -7,
+      74
+    ],
+    "depthMm": 10,
+    "neckMm": 11,
+    "headMm": 17,
+    "ribThicknessMm": 2,
+    "toleranceMm": 0.25,
+    "rearWallKey": true
+  },
   "metrics": {
     "totalScore": 98,
     "cpuScore": 96,

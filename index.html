@@ -667,7 +667,11 @@
           </div>
           <div class="flex justify-between gap-2">
             <dt class="text-[var(--muted-foreground)]">1 mảnh in lớn nhất:</dt>
-            <dd id="specHalfSize" class="font-mono tabular-nums font-medium">166 × 206 mm</dd>
+            <dd id="specHalfSize" class="font-mono tabular-nums font-medium">184 × 206 mm (Trái + mộng)</dd>
+          </div>
+          <div class="flex justify-between gap-2">
+            <dt class="text-[var(--muted-foreground)]">Khớp nối 2 mảnh:</dt>
+            <dd id="specJoint" class="font-mono tabular-nums font-medium text-[#0ea5e9]">3 mộng mái + khóa sau (hở 0.25 mm)</dd>
           </div>
           <div class="flex justify-between gap-2">
             <dt class="text-[var(--muted-foreground)]">Thoát gió nóng zin:</dt>
@@ -770,6 +774,13 @@
       const FAN_SIZE = 80;
       const FAN_BORE_R = 38;     // Diameter 76 mm
       const FAN_PITCH = 71.5;
+
+      const DOVETAIL_ZS = [-88, -7, 74];
+      const DOVETAIL_DEPTH = 10;
+      const DOVETAIL_NECK = 11;
+      const DOVETAIL_HEAD = 17;
+      const DOVETAIL_RIB_H = 2.0;
+      const JOINT_TOL = 0.25;
 
       function createDefaultFans() {
         return [
@@ -1813,6 +1824,40 @@
         }
       }
 
+      // Trapezoidal dovetail prism aligned to sloped roof plane at anchor (ax, ay, az)
+      function pushTiltedDovetailPrism(faces, edges, opts) {
+        const { ax, ay, az, x0, x1, halfZ0, halfZ1, ly0, ly1, sinT, cosT, color, stroke, alpha = 1, bias = -0.25 } = opts;
+        if (Math.abs(x1 - x0) <= 0.1 || Math.abs(ly1 - ly0) <= 0.1) return;
+        const rgb = hexToRgb(color);
+        const pt = (lx, ly, lz) => toSlopedWorld(ax, ay, az, lx, ly, lz, sinT, cosT);
+        const b00 = pt(x0, ly0, -halfZ0), b01 = pt(x0, ly0, halfZ0);
+        const b10 = pt(x1, ly0, -halfZ1), b11 = pt(x1, ly0, halfZ1);
+        const t00 = pt(x0, ly1, -halfZ0), t01 = pt(x0, ly1, halfZ0);
+        const t10 = pt(x1, ly1, -halfZ1), t11 = pt(x1, ly1, halfZ1);
+        const quads = [
+          { raw: [t00, t10, t11, t01], exp: rotNormalX([0, 1, 0], sinT, cosT) },
+          { raw: [b00, b01, b11, b10], exp: rotNormalX([0, -1, 0], sinT, cosT) },
+          { raw: [b00, t00, t01, b01], exp: [-1, 0, 0] },
+          { raw: [b10, b11, t11, t10], exp: [1, 0, 0] },
+          { raw: [b00, b10, t10, t00], exp: rotNormalX([0, 0, -1], sinT, cosT) },
+          { raw: [b01, t01, t11, b11], exp: rotNormalX([0, 0, 1], sinT, cosT) }
+        ];
+        for (let i = 0; i < quads.length; i++) {
+          const oriented = ensureOutwardQuad(quads[i].raw, quads[i].exp);
+          faces.push({ pts: oriented.pts, n: oriented.n, rgb, stroke: null, bias, twoSided: false, alpha });
+        }
+        if (stroke) {
+          const edgePairs = [
+            [b00, b10], [b10, b11], [b11, b01], [b01, b00],
+            [t00, t10], [t10, t11], [t11, t01], [t01, t00],
+            [b00, t00], [b10, t10], [b11, t11], [b01, t01]
+          ];
+          for (let i = 0; i < edgePairs.length; i++) {
+            edges.push({ a: edgePairs[i][0], b: edgePairs[i][1], color: stroke, width: 1.15, bias: bias - 0.8 });
+          }
+        }
+      }
+
       // Single-sheet subdivided translucent wall along X or Z with sloped top edge
       function pushSubdividedWall(faces, edges, opts) {
         const { p0, p1, yBot, yTop0, yTop1, color, stroke, maxTile = 26, alpha = 0.25, bias = 0 } = opts;
@@ -2532,6 +2577,51 @@
             roofStrip(fAbs + halfTile, BOX_HALF_W, zF0, zF1);
             // Band 5: In front of front fan
             roofStrip(0, BOX_HALF_W, zF1, BOX_Z1);
+
+            // Interlocking Roof Dovetails (X = 0 seam) + Collinear Rear-Wall Alignment Key
+            for (let di = 0; di < DOVETAIL_ZS.length; di++) {
+              const dz = DOVETAIL_ZS[di];
+              if (isLeft) {
+                pushTiltedDovetailPrism(faces, edges, {
+                  ax: xShift, ay: gp.yRoofAt(dz), az: dz,
+                  x0: 0, x1: DOVETAIL_DEPTH,
+                  halfZ0: (DOVETAIL_NECK * 0.5) / cosT,
+                  halfZ1: (DOVETAIL_HEAD * 0.5) / cosT,
+                  ly0: -DOVETAIL_RIB_H, ly1: PLATE_THICK + 0.15,
+                  sinT, cosT,
+                  color: '#f59e0b', stroke: '#fde68a',
+                  alpha: Math.min(0.95, roofAlpha + 0.18), bias: -0.35
+                });
+              } else {
+                pushTiltedDovetailPrism(faces, edges, {
+                  ax: xShift, ay: gp.yRoofAt(dz), az: dz,
+                  x0: 0, x1: DOVETAIL_DEPTH + 0.3,
+                  halfZ0: ((DOVETAIL_NECK + 0.6) * 0.5) / cosT,
+                  halfZ1: ((DOVETAIL_HEAD + 0.6) * 0.5) / cosT,
+                  ly0: -DOVETAIL_RIB_H, ly1: PLATE_THICK + 0.2,
+                  sinT, cosT,
+                  color: '#0f172a', stroke: '#38bdf8',
+                  alpha: Math.min(0.88, roofAlpha + 0.15), bias: -0.32
+                });
+              }
+            }
+            if (isLeft) {
+              pushSubdividedBox(faces, edges, {
+                x0: xShift, x1: xShift + 6,
+                y0: yWallBot + 1, y1: yRearTop - 1,
+                z0: BOX_Z0 + 1.4, z1: BOX_Z0 + 7.2,
+                color: '#f59e0b', stroke: '#fde68a',
+                maxTile: 20, alpha: Math.min(0.92, shellAlpha + 0.2), bias: -0.3
+              });
+            } else {
+              pushSubdividedBox(faces, edges, {
+                x0: xShift, x1: xShift + 10,
+                y0: yWallBot + 1, y1: yRearTop - 1,
+                z0: BOX_Z0 + 1.4, z1: BOX_Z0 + 8.0,
+                color: '#334155', stroke: '#38bdf8',
+                maxTile: 20, alpha: Math.min(0.72, shellAlpha + 0.15), bias: -0.28
+              });
+            }
           });
 
           // Register movable custom wall cutouts in pickables
@@ -2659,22 +2749,29 @@
               }
             }
 
-            const tabZ = [-96, -11, 76];
-            for (let t = 0; t < tabZ.length; t++) {
-              const tz = tabZ[t];
+            for (let di = 0; di < DOVETAIL_ZS.length; di++) {
+              const dz = DOVETAIL_ZS[di];
               if (isLeft) {
-                pushSubdividedBox(faces, edges, {
-                  x0: xShift - 4, x1: xShift + 12, y0, y1: y0 + PLATE_THICK * 0.5, z0: tz - 9, z1: tz + 9,
-                  color: '#f59e0b', stroke: '#fef3c7', maxTile: 20, bias: -0.3
+                pushTiltedDovetailPrism(faces, edges, {
+                  ax: xShift, ay: y0, az: dz,
+                  x0: 0, x1: DOVETAIL_DEPTH,
+                  halfZ0: DOVETAIL_NECK * 0.5,
+                  halfZ1: DOVETAIL_HEAD * 0.5,
+                  ly0: -DOVETAIL_RIB_H, ly1: PLATE_THICK + 0.15,
+                  sinT: 0, cosT: 1,
+                  color: '#f59e0b', stroke: '#fef3c7',
+                  alpha: 0.96, bias: -0.35
                 });
               } else {
-                pushSubdividedBox(faces, edges, {
-                  x0: xShift - 12, x1: xShift + 4, y0: y0 + PLATE_THICK * 0.5, y1, z0: tz - 9, z1: tz + 9,
-                  color: '#94a3b8', stroke: '#f8fafc', maxTile: 20, bias: -0.3
-                });
-                pushTiltedCylinderY(faces, edges, {
-                  cx: xShift, ay: y1, cz: tz, ly0: 0, ly1: 2.2, r: 2.3, segs: 8,
-                  sinT: 0, cosT: 1, color: '#e2e8f0', stroke: null, bias: -0.8
+                pushTiltedDovetailPrism(faces, edges, {
+                  ax: xShift, ay: y0, az: dz,
+                  x0: 0, x1: DOVETAIL_DEPTH + 0.3,
+                  halfZ0: (DOVETAIL_NECK + 0.6) * 0.5,
+                  halfZ1: (DOVETAIL_HEAD + 0.6) * 0.5,
+                  ly0: -DOVETAIL_RIB_H, ly1: PLATE_THICK + 0.2,
+                  sinT: 0, cosT: 1,
+                  color: '#0f172a', stroke: '#38bdf8',
+                  alpha: 0.88, bias: -0.32
                 });
               }
             }
@@ -2865,6 +2962,7 @@
           { type: 'pin',  pt: fRefTop, text: 'Ốc quạt: 71.5 × 71.5 mm (M4)' },
           { type: 'pin',  pt: [ssdCx, ySsdTop, ssdCz], text: 'ACASIS EC1401 (' + ssdDim.w + ' × ' + ssdDim.d + ' × 17 mm)' },
           { type: 'span', a: [ssdCx + ssdDim.w * 0.35, ySsdTop, ssdSpanZ], b: [ssdCx + ssdDim.w * 0.35, gp.yRoofAt(ssdSpanZ), ssdSpanZ], text: 'Hở min SSD: ' + ssdClear + ' mm' },
+          { type: 'pin',  pt: [0, gp.yRoofAt(-7) + PLATE_THICK + 1, -7], text: '3 mộng đuôi én (X = 0 · 10×17 mm)' },
           { type: 'pin',  pt: [-184, yLapBase + 10, -66], text: 'Khe xả nóng thoáng 100%' }
         );
         if (state.enclosureMode === 'sealed' && state.divider) {
@@ -3635,6 +3733,7 @@
 
       const specFootprint = document.getElementById('specFootprint');
       const specHalfSize = document.getElementById('specHalfSize');
+      const specJoint = document.getElementById('specJoint');
       const specSideGap = document.getElementById('specSideGap');
 
       const partChips = document.querySelectorAll('.part-chip');
@@ -3750,11 +3849,13 @@
 
         if (isSealed) {
           specFootprint.textContent = '332 × 206 mm (Hộp kín)';
-          specHalfSize.textContent = '166 × 206 mm (2 mảnh)';
+          specHalfSize.textContent = '184 × 206 mm (Trái + mộng)';
+          specJoint.textContent = '3 mộng mái + khóa sau (hở ' + JOINT_TOL + ' mm)';
           specSideGap.textContent = 'Thoáng 100% (4 khe zin)';
         } else {
           specFootprint.textContent = '396 × 202 mm (Khung cầu)';
-          specHalfSize.textContent = '198 × 202 × 4 mm';
+          specHalfSize.textContent = '208 × 202 × 4 mm (Trái + mộng)';
+          specJoint.textContent = '3 mộng đuôi én (hở ' + JOINT_TOL + ' mm)';
           specSideGap.textContent = (state.legsZ.front - state.legsZ.rear - 16) + ' mm (Xả nóng)';
         }
       }
@@ -3965,6 +4066,17 @@
             kind: c.kind,
             label: c.label
           })),
+          joint: {
+            type: 'dovetail',
+            count: DOVETAIL_ZS.length,
+            ys: DOVETAIL_ZS.slice(),
+            depthMm: DOVETAIL_DEPTH,
+            neckMm: DOVETAIL_NECK,
+            headMm: DOVETAIL_HEAD,
+            ribThicknessMm: DOVETAIL_RIB_H,
+            toleranceMm: JOINT_TOL,
+            rearWallKey: state.enclosureMode === 'sealed'
+          },
           metrics: {
             totalScore: opt.totalScore,
             cpuScore: opt.cpuScore,
@@ -3984,12 +4096,12 @@
           ? Number((gp0.yBaseAtZ0 - gp0.yGasketTop).toFixed(2))
           : Number(Math.max(16, state.canopyHeight - ((state.standoffs ? 8 : 0) + LAPTOP_H + 4)).toFixed(2));
         const fansList = state.fans
-          .map((f) => '  [' + Math.round(f.cx) + ', ' + Math.round(f.cz) + '] // ' + f.id + ': ' + f.dir)
-          .join(',\n');
+          .map((f, idx) => '  [' + Math.round(f.cx) + ', ' + Math.round(f.cz) + ']' + (idx < state.fans.length - 1 ? ',' : '') + ' // ' + f.id + ': ' + f.dir)
+          .join('\n');
         const cutoutsList = state.cutouts.length > 0
           ? state.cutouts
-            .map((c) => '  ["' + c.wall + '", ' + Math.round(c.pos) + ', ' + Math.round(c.width) + ', ' + Math.round(c.height) + ', ' + Math.round(c.elev) + '] // ' + c.kind)
-            .join(',\n')
+            .map((c, idx) => '  ["' + c.wall + '", ' + Math.round(c.pos) + ', ' + Math.round(c.width) + ', ' + Math.round(c.height) + ', ' + Math.round(c.elev) + ']' + (idx < state.cutouts.length - 1 ? ',' : '') + ' // ' + c.kind)
+            .join('\n')
           : '  // No custom wall cutouts';
 
         return [
@@ -3997,9 +4109,11 @@
           '// Parametric 3D Printable Cooling Canopy — IdeaPad Gaming 3 15IAH7 (82S9)',
           '// Auto-generated 1:1 from live 3D viewer state (1 unit = 1 mm)',
           '// Coordinate mapping: X = width, Y = front(+) / rear(-), Z = height up',
+          '// Split halves interlock at X = 0 via 3 vertical-slide dovetails + rear key',
           '// ============================================================================',
           '',
           'part = "all"; // "all" | "left" | "right" | "divider" | "standoffs"',
+          'print_orientation = false; // Set true to flip "left"/"right" roof-down at Z = 0',
           '$fn = 64;',
           '',
           'enclosure_mode = "' + state.enclosureMode + '"; // "sealed" | "open"',
@@ -4018,6 +4132,14 @@
           'legs_front_y = ' + Math.round(state.legsZ.front) + ';',
           'divider_enabled = ' + (state.divider ? 'true' : 'false') + ';',
           'divider_y = ' + DIVIDER_Z + ';',
+          '',
+          '// Interlocking Dovetail Joint Parameters (1:1 vertical Z slide-in assembly)',
+          'joint_tol = ' + JOINT_TOL + ';',
+          'dovetail_depth = ' + DOVETAIL_DEPTH + ';',
+          'dovetail_neck = ' + DOVETAIL_NECK + ';',
+          'dovetail_head = ' + DOVETAIL_HEAD + ';',
+          'dovetail_rib_h = ' + DOVETAIL_RIB_H + ';',
+          'dovetail_ys = [' + DOVETAIL_ZS.join(', ') + '];',
           '',
           'fan_bore_d = ' + (FAN_BORE_R * 2) + ';',
           'fan_pitch = ' + FAN_PITCH + ';',
@@ -4058,7 +4180,7 @@
           '      cut_z0 = (elev == 0) ? -2 : elev;',
           '      cut_h = (elev == 0) ? (eff_top + 2) : (eff_top - elev);',
           '      if (w == "rear")',
-          '        translate([pos - cw / 2, box_z0 - 2, cut_z0]) cube([cw, wall_t + 6, cut_h]);',
+          '        translate([pos - cw / 2, box_z0 - 2, cut_z0]) cube([cw, wall_t + 12, cut_h]);',
           '      else if (w == "front")',
           '        translate([pos - cw / 2, box_z1 - wall_t - 4, cut_z0]) cube([cw, wall_t + 6, cut_h]);',
           '      else if (w == "left")',
@@ -4069,30 +4191,67 @@
           '  }',
           '}',
           '',
+          'module dovetail_spine_pads() {',
+          '  intersection() {',
+          '    union() {',
+          '      for (yc = dovetail_ys)',
+          '        translate([0, 0, mid_h + 0.5])',
+          '          rotate([box_tilt, 0, 0])',
+          '            translate([-4, yc / cos(box_tilt) - (dovetail_head / 2 + 5) / cos(box_tilt), -dovetail_rib_h - 0.5])',
+          '              cube([dovetail_depth + 10, (dovetail_head + 10) / cos(box_tilt), dovetail_rib_h + 1]);',
+          '    }',
+          '    translate([-box_half_w + 0.5, box_z0 + wall_t - 0.5, 1])',
+          '      cube([(box_half_w - 0.5) * 2, (box_z1 - box_z0) - wall_t * 2 + 1, mid_h + 140]);',
+          '  }',
+          '}',
+          '',
+          'module rear_seam_boss() {',
+          '  intersection() {',
+          '    translate([-2, box_z0 + wall_t - 0.5, 0])',
+          '      cube([12, 8.5, mid_h + 140]);',
+          '    translate([0, 0, mid_h + 0.5])',
+          '      rotate([box_tilt, 0, 0])',
+          '        translate([-box_half_w - 5, -220, -320])',
+          '          cube([box_half_w * 2 + 10, 440, 320]);',
+          '  }',
+          '}',
+          '',
+          'module dovetail_spine_pads_flat() {',
+          '  for (yc = dovetail_ys)',
+          '    translate([-4, yc - (dovetail_head / 2 + 4), canopy_h - dovetail_rib_h])',
+          '      cube([dovetail_depth + 9, dovetail_head + 8, dovetail_rib_h + 0.5]);',
+          '}',
+          '',
           'module sealed_box_solid() {',
           '  difference() {',
           '    union() {',
-          '      intersection() {',
-          '        translate([-box_half_w, box_z0, 0])',
-          '          cube([box_half_w * 2, box_z1 - box_z0, mid_h + 140]);',
-          '        translate([0, 0, mid_h + plate_t / cos(box_tilt)])',
-          '          rotate([box_tilt, 0, 0])',
-          '            translate([-box_half_w - 5, -220, -320])',
-          '              cube([box_half_w * 2 + 10, 440, 320]);',
+          '      difference() {',
+          '        union() {',
+          '          intersection() {',
+          '            translate([-box_half_w, box_z0, 0])',
+          '              cube([box_half_w * 2, box_z1 - box_z0, mid_h + 140]);',
+          '            translate([0, 0, mid_h + plate_t / cos(box_tilt)])',
+          '              rotate([box_tilt, 0, 0])',
+          '                translate([-box_half_w - 5, -220, -320])',
+          '                  cube([box_half_w * 2 + 10, 440, 320]);',
+          '          }',
+          '          // 4 Flush Retention Clip Flanges at Base (Z = 0..4)',
+          '          for (sx = [-1, 1], cy = [-55, 45])',
+          '            translate([sx < 0 ? (-box_half_w - 8) : box_half_w, cy - 8, 0])',
+          '              cube([8, 16, 4]);',
+          '        }',
+          '        // Hollow inner plenum',
+          '        intersection() {',
+          '          translate([-box_half_w + wall_t, box_z0 + wall_t, -2])',
+          '            cube([(box_half_w - wall_t) * 2, (box_z1 - box_z0) - wall_t * 2, mid_h + 140]);',
+          '          translate([0, 0, mid_h])',
+          '            rotate([box_tilt, 0, 0])',
+          '              translate([-box_half_w - 5, -220, -320])',
+          '                cube([box_half_w * 2 + 10, 440, 320]);',
+          '        }',
           '      }',
-          '      // 4 Flush Retention Clip Flanges at Base (Z = 0..4)',
-          '      for (sx = [-1, 1], cy = [-55, 45])',
-          '        translate([sx < 0 ? (-box_half_w - 8) : box_half_w, cy - 8, 0])',
-          '          cube([8, 16, 4]);',
-          '    }',
-          '    // Hollow inner plenum',
-          '    intersection() {',
-          '      translate([-box_half_w + wall_t, box_z0 + wall_t, -2])',
-          '        cube([(box_half_w - wall_t) * 2, (box_z1 - box_z0) - wall_t * 2, mid_h + 140]);',
-          '      translate([0, 0, mid_h])',
-          '        rotate([box_tilt, 0, 0])',
-          '          translate([-box_half_w - 5, -220, -320])',
-          '            cube([box_half_w * 2 + 10, 440, 320]);',
+          '      dovetail_spine_pads();',
+          '      rear_seam_boss();',
           '    }',
           '    fan_cutouts_at_roof(true);',
           '    wall_cutouts();',
@@ -4115,6 +4274,7 @@
           '    union() {',
           '      translate([-bridge_half_w, bridge_z0, canopy_h])',
           '        cube([bridge_half_w * 2, bridge_z1 - bridge_z0, plate_t]);',
+          '      dovetail_spine_pads_flat();',
           '      for (sx = [-1, 1], ly = [legs_rear_y, legs_front_y])',
           '        translate([sx < 0 ? (-bridge_half_w) : (bridge_half_w - 12), ly - 8, 0])',
           '          cube([12, 16, canopy_h]);',
@@ -4137,18 +4297,65 @@
           '  }',
           '}',
           '',
+          'module dovetail_2d(yc, depth, neck, head) {',
+          '  polygon(points = [',
+          '    [-0.5, yc - neck / 2],',
+          '    [depth, yc - head / 2],',
+          '    [depth, yc + head / 2],',
+          '    [-0.5, yc + neck / 2]',
+          '  ]);',
+          '}',
+          '',
+          'module left_mask_2d(expand = 0) {',
+          '  offset(delta = expand) {',
+          '    union() {',
+          '      translate([-500, -500]) square([500, 1000]);',
+          '      for (yc = dovetail_ys)',
+          '        dovetail_2d(yc, dovetail_depth, dovetail_neck, dovetail_head);',
+          '      if (enclosure_mode == "sealed")',
+          '        translate([-0.5, box_z0 + 1.4]) square([6.5, wall_t + 4.0]);',
+          '    }',
+          '  }',
+          '}',
+          '',
+          'module left_half() {',
+          '  intersection() {',
+          '    assembly_body();',
+          '    linear_extrude(height = 500, center = true)',
+          '      left_mask_2d(0);',
+          '  }',
+          '}',
+          '',
+          'module right_half() {',
+          '  difference() {',
+          '    assembly_body();',
+          '    linear_extrude(height = 500, center = true)',
+          '      left_mask_2d(joint_tol);',
+          '  }',
+          '}',
+          '',
+          'module orient_for_print() {',
+          '  if (print_orientation) {',
+          '    if (enclosure_mode == "sealed")',
+          '      rotate([180 - box_tilt, 0, 0])',
+          '        translate([0, 0, -(mid_h + plate_t / cos(box_tilt))])',
+          '          children();',
+          '    else',
+          '      rotate([180, 0, 0])',
+          '        translate([0, 0, -(canopy_h + plate_t)])',
+          '          children();',
+          '  } else {',
+          '    children();',
+          '  }',
+          '}',
+          '',
           'if (part == "all") {',
-          '  assembly_body();',
+          '  color("#d97706") left_half();',
+          '  color("#64748b") right_half();',
           '} else if (part == "left") {',
-          '  intersection() {',
-          '    assembly_body();',
-          '    translate([-500, -500, -50]) cube([500, 1000, 500]);',
-          '  }',
+          '  orient_for_print() left_half();',
           '} else if (part == "right") {',
-          '  intersection() {',
-          '    assembly_body();',
-          '    translate([0, -500, -50]) cube([500, 1000, 500]);',
-          '  }',
+          '  orient_for_print() right_half();',
           '} else if (part == "divider") {',
           '  divider_plate();',
           '} else if (part == "standoffs") {',

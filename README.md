@@ -8,18 +8,22 @@ Mô phỏng 3D CAD tương tác + file tham số OpenSCAD (`.scad`) thiết kế
 
 | Tệp | Mô tả |
 | --- | --- |
-| [`index.html`](./index.html) | Giao diện mô phỏng CAD 3D Canvas thuần (không cần backend/build step, mở trực tiếp hoặc bật GitHub Pages). Cho phép kéo 4 quạt, xoay/di chuyển box SSD, bật vách ngăn 2 khoang, lật chiều hút/thổi, tự đục lỗ luồn dây & khe xả áp trên 4 thành hộp, xuất JSON và xuất mã `.scad`. |
-| [`ideapad_4fan_custom.scad`](./ideapad_4fan_custom.scad) | File tham số OpenSCAD đồng bộ 1:1 với cấu hình mặc định (hỗ trợ biến `part = "all" \| "left" \| "right" \| "divider" \| "standoffs"` để tách đôi vừa bàn in `220×220 mm`). |
+| [`index.html`](./index.html) | Giao diện mô phỏng CAD 3D Canvas thuần (không cần backend/build step, xem trực tuyến qua GitHub Pages). Cho phép kéo 4 quạt, xoay/di chuyển box SSD, bật vách ngăn 2 khoang, lật chiều hút/thổi, xem khớp mộng đuôi én khi tách lớp, tự đục lỗ luồn dây & khe xả áp trên 4 thành hộp, xuất JSON và xuất mã `.scad`. |
+| [`ideapad_4fan_custom.scad`](./ideapad_4fan_custom.scad) | File tham số OpenSCAD đồng bộ 1:1 với cấu hình mặc định (hỗ trợ biến `part = "all" \| "left" \| "right" \| "divider" \| "standoffs"`, tích hợp **3 khớp mộng đuôi én + khóa thành sau**, khe hở `joint_tol = 0.25 mm` và tùy chọn `print_orientation = true` để lật úp mái in không cần support). |
 | [`default_config.json`](./default_config.json) | Cấu hình JSON mặc định đồng bộ 1:1 với viewer (có thể dán vào mục **Áp dụng JSON** để khôi phục hoặc chỉnh sửa tiếp). |
 
 ---
 
-## Thông số phần cứng tham chiếu
+## Khớp nối 2 mảnh & Thông số phần cứng tham chiếu
 
 * **Laptop:** Lenovo IdeaPad Gaming 3 15IAH7 (`82S9`), kích thước thân `359.6 × 266.4 × 21.8 mm`, lật ngửa 24/7 trên 4 chân kê `8 mm` (thoáng khe hút/xả hai bên và phía sau gáy).
 * **Box SSD:** ACASIS EC1401 (`97 × 60 × 17 mm`), đặt chính giữa vùng khe hút đáy mặc định (`X = 0, Z = -56 mm`), cáp USB-C luồn qua rãnh hở đáy `16 × 14 mm` ở thành sau (`X = -17 mm`).
 * **4 Quạt ngoài:** `80×80 mm` (`12V`, lỗ khoét gió `Ø76 mm`, tâm ốc M4 `71.5 × 71.5 mm`, hỗ trợ chọn độ dày `15 mm` hoặc `25 mm`).
-* **Vỏ hộp kín (`sealed`):** Phủ bì `332 × 206 mm`, chia đôi thành 2 mảnh `166 × 206 mm` vừa bàn in `220×220 mm`, vát nghiêng mặc định `-10°` (cao phía sau), viền ron EVA `4 mm` + 4 tai ngàm giữ và rãnh cáp/khe xả áp tùy biến trên 4 thành. Khuyến nghị in **PETG**.
+* **Vỏ hộp kín (`sealed`):** Phủ bì `332 × 206 mm`, chia 2 mảnh Trái/Phải dọc `X = 0` (mảnh lớn nhất gồm mộng `184 × 206 mm` vừa bàn in `220×220 mm`), vát nghiêng mặc định `-10°` (cao phía sau), viền ron EVA `4 mm` + 4 tai ngàm giữ và rãnh cáp/khe xả áp tùy biến trên 4 thành. Khuyến nghị in **PETG**.
+* **Khớp nối 2 mảnh Trái/Phải (`X = 0`):**
+  * **3 khớp mộng đuôi én (Dovetail)** dọc sống giữa mái tại `Y = -88, -7, +74 mm` (ăn sâu `10 mm`, cổ `11 mm` loe đầu `17 mm`, gân mái dày `6 mm = 4 + 2 mm`).
+  * **1 khóa định vị thành sau đồng trục Z** (`X = 0`, sâu `6 mm` vào rãnh ngàm thành sau ở chế độ hộp kín), nằm cách rãnh cáp USB-C (`X = -17 mm`) `9 mm`.
+  * Toàn bộ mặt khớp đùn thẳng theo phương `Z` để gài từ trên xuống chỉ theo **1 trục duy nhất** (không bị kẹt dù mái nghiêng `-10°`); khe hở in mặc định `joint_tol = 0.25 mm` (chỉnh được trong `.scad` nếu máy in khít hơn/rộng hơn).
 
 ---
 
@@ -27,7 +31,9 @@ Mô phỏng 3D CAD tương tác + file tham số OpenSCAD (`.scad`) thiết kế
 
 1. Cài đặt [OpenSCAD](https://openscad.org/).
 2. Mở [`ideapad_4fan_custom.scad`](./ideapad_4fan_custom.scad) (hoặc tải file `.scad` mới sau khi chỉnh trên [`index.html`](./index.html)).
-3. Đổi biến `part` ở đầu file lần lượt sang `"left"`, `"right"` (và `"divider"`, `"standoffs"` nếu dùng) → bấm **Render (`F6`)** → **Export as STL (`F7`)**.
+3. Đặt `print_orientation = true;` nếu muốn phần mềm tự xoay **úp mặt mái vát phẳng xuống bàn in `Z = 0`** (không cần support, chân đế mộng ăn liền vào nền).
+4. Đổi biến `part` ở đầu file lần lượt sang `"left"`, `"right"` (và `"divider"`, `"standoffs"` nếu dùng) → bấm **Render (`F6`)** → **Export as STL (`F7`)**.
+5. Khi lắp thật: trượt khớp hai mảnh theo phương thẳng đứng `Z` (nhỏ keo dán PETG/cyanoacrylate dọc rãnh mộng nếu muốn khóa vĩnh viễn) rồi dán viền ron EVA `4 mm` ở mép đáy.
 
 ---
 
