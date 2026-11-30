@@ -1,6 +1,6 @@
 // ============================================================================
 // Parametric 3D Printable Cooling Canopy — IdeaPad Gaming 3 15IAH7 (82S9)
-// Auto-generated 1:1 from live 3D viewer state (1 unit = 1 mm)
+// Baked 1:1 from user's verified custom JSON configuration (1 unit = 1 mm)
 // Coordinate mapping: X = width, Y = front(+) / rear(-), Z = height up
 // Split halves interlock at X = 0 via 3 vertical-slide dovetails + rear key
 // ============================================================================
@@ -16,8 +16,8 @@ box_z1 = 98;
 wall_t = 3.2;
 plate_t = 4;
 box_tilt = -10; // deg (negative = rear higher)
-mid_h = 42.2;
-canopy_h = 76;
+mid_h = 48.2;
+canopy_h = 82;
 bridge_half_w = 198;
 bridge_z0 = -112;
 bridge_z1 = 90;
@@ -40,16 +40,16 @@ m4_hole_d = 4.4;
 
 // Fan centers [cx, cz] (cz maps to OpenSCAD Y)
 fans = [
-  [-82, -60], // fan0: in
-  [82, -60], // fan1: in
-  [-82, 42], // fan2: in
-  [82, 42] // fan3: in
+  [-72, -53], // fan0: in
+  [72, -53], // fan1: in
+  [-111, 46], // fan2: in
+  [111, 46] // fan3: in
 ];
 
 // Wall cutouts [wall, pos, width, height, elev]
 cutouts = [
-  ["rear", -17, 16, 14, 0], // cable
-  ["front", 0, 76, 14, 7] // vent
+  ["rear", 5, 71, 14, 0], // cable
+  ["front", 0, 24, 14, 7] // vent
 ];
 
 function roof_z(y) = mid_h + y * tan(box_tilt);
@@ -132,10 +132,15 @@ module sealed_box_solid() {
                 translate([-box_half_w - 5, -220, -320])
                   cube([box_half_w * 2 + 10, 440, 320]);
           }
-          // 4 Flush Retention Clip Flanges at Base (Z = 0..4)
-          for (sx = [-1, 1], cy = [-55, 45])
+          // 4 Flush Retention Clip Flanges at Base (Z = 0..4) + 45-deg print gussets (Z = 4..12)
+          for (sx = [-1, 1], cy = [-55, 45]) {
             translate([sx < 0 ? (-box_half_w - 8) : box_half_w, cy - 8, 0])
               cube([8, 16, 4]);
+            translate([sx < 0 ? -box_half_w : box_half_w, cy, 0])
+              rotate([90, 0, 0])
+                linear_extrude(height = 16, center = true)
+                  polygon(points = [[0, 4], [sx * 8, 4], [0, 12]]);
+          }
         }
         // Hollow inner plenum
         intersection() {
