@@ -1,7 +1,7 @@
 // ============================================================================
 // Parametric 3D Printable Cooling Canopy — IdeaPad Gaming 3 15IAH7 (82S9)
 // Auto-generated 1:1 from live 3D viewer state (1 unit = 1 mm)
-// Coordinate mapping: X = width, Y = front(+) / rear(-), Z = height up
+// Coordinate mapping: X = right(+), Y = rear(+) / front(-) [= -viewer_z], Z = height up (right-handed, det = +1)
 // Split halves interlock at X = 0 via 2 vertical-slide dovetails + rear key & front key
 // ============================================================================
 
@@ -12,8 +12,8 @@ $fn = 64;
 enclosure_mode = "sealed"; // "sealed" | "open"
 box_x0 = -165;
 box_x1 = 165;
-box_y0 = -92;
-box_y1 = 107;
+box_y0 = -107;
+box_y1 = 92;
 box_x_mid = (box_x0 + box_x1) / 2;
 box_y_mid = (box_y0 + box_y1) / 2;
 seam_x = 0;
@@ -21,18 +21,18 @@ wall_t = 3.2;
 plate_t = 4;
 mid_h = 37.5;
 slope_x = 0; // dZ/dX (right - left) / width
-slope_y = -0.175879; // dZ/dY (front - rear) / depth
+slope_y = 0.175879; // dZ/dY (rear - front) / depth
 roof_n_len = sqrt(1 + slope_x * slope_x + slope_y * slope_y);
 tilt_x_deg = atan2(slope_y, sqrt(1 + slope_x * slope_x));
 tilt_y_deg = -atan(slope_x);
 canopy_h = 71;
 bridge_half_w = 198;
-bridge_z0 = -112;
-bridge_z1 = 90;
-legs_rear_y = -100;
-legs_front_y = 78;
+bridge_y0 = -90;
+bridge_y1 = 112;
+legs_rear_y = 100;
+legs_front_y = -78;
 divider_enabled = false;
-divider_y = -11;
+divider_y = 11;
 
 // Interlocking Dovetail Joint Parameters (1:1 vertical Z slide-in assembly)
 joint_tol = 0.25;
@@ -40,7 +40,7 @@ dovetail_depth = 10;
 dovetail_neck = 11;
 dovetail_head = 17;
 dovetail_rib_h = 2;
-dovetail_ys = [-59, 71];
+dovetail_ys = [-71, 59];
 rear_wall_key = true;
 front_wall_key = true;
 
@@ -48,11 +48,11 @@ fan_bore_d = 76;
 fan_pitch = 71.5;
 m4_hole_d = 4.4;
 
-// Fan parameters [cx, cz, bore_d, pitch, screw_hole_d] (cz maps to OpenSCAD Y)
+// Fan parameters [cx, cy, bore_d, pitch, screw_hole_d] (cy = -viewer_cz)
 fans = [
-  [-102, -33, 76, 71.5, 4.4], // fan4 (80mm): in
-  [102, -33, 76, 71.5, 4.4], // fan6 (80mm): in
-  [-1, 4, 76, 71.5, 4.4] // fan7 (80mm): in
+  [-102, 33, 76, 71.5, 4.4], // fan4 (80mm): in
+  [102, 33, 76, 71.5, 4.4], // fan6 (80mm): in
+  [-1, -4, 76, 71.5, 4.4] // fan7 (80mm): in
 ];
 
 // Wall cutouts [wall, pos, width, height, elev]
@@ -87,9 +87,9 @@ module fan_cutouts_at_roof(use_slope) {
 module wall_cutouts() {
   for (c = cutouts) {
     w = c[0]; pos = c[1]; cw = c[2]; ch = c[3]; elev = c[4];
-    top_lim = (w == "rear"
+    top_lim = (w == "front"
       ? min(roof_z(pos - cw / 2, box_y0), roof_z(pos + cw / 2, box_y0))
-      : (w == "front"
+      : (w == "rear"
         ? min(roof_z(pos - cw / 2, box_y1), roof_z(pos + cw / 2, box_y1))
         : (w == "left"
           ? min(roof_z(box_x0, pos - cw / 2), roof_z(box_x0, pos + cw / 2))
@@ -98,14 +98,14 @@ module wall_cutouts() {
     if (eff_top > elev + 0.5) {
       cut_z0 = (elev == 0) ? -2 : elev;
       cut_h = (elev == 0) ? (eff_top + 2) : (eff_top - elev);
-      if (w == "rear")
+      if (w == "front")
         translate([pos - cw / 2, box_y0 - 2, cut_z0]) cube([cw, wall_t + 12, cut_h]);
-      else if (w == "front")
-        translate([pos - cw / 2, box_y1 - wall_t - 4, cut_z0]) cube([cw, wall_t + 6, cut_h]);
+      else if (w == "rear")
+        translate([pos - cw / 2, box_y1 - wall_t - 10, cut_z0]) cube([cw, wall_t + 12, cut_h]);
       else if (w == "left")
-        translate([box_x0 - 2, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);
+        translate([box_x0 - 2, pos - cw / 2, cut_z0]) cube([wall_t + 12, cw, cut_h]);
       else
-        translate([box_x1 - wall_t - 4, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);
+        translate([box_x1 - wall_t - 10, pos - cw / 2, cut_z0]) cube([wall_t + 12, cw, cut_h]);
     }
   }
 }
@@ -124,7 +124,7 @@ module dovetail_spine_pads() {
   }
 }
 
-module rear_seam_boss() {
+module front_seam_boss() {
   intersection() {
     translate([seam_x - 2, box_y0 + wall_t - 0.5, 0])
       cube([12, 8.5, mid_h + 220]);
@@ -132,7 +132,7 @@ module rear_seam_boss() {
   }
 }
 
-module front_seam_boss() {
+module rear_seam_boss() {
   intersection() {
     translate([seam_x - 2, box_y1 - wall_t - 8.0, 0])
       cube([12, 8.5, mid_h + 220]);
@@ -157,7 +157,7 @@ module sealed_box_solid() {
             roof_halfspace_below(mid_h + plate_t * roof_n_len);
           }
           // 4 Flush Retention Clip Flanges at Base (Z = 0..4)
-          for (cy = [-55, 45]) {
+          for (cy = [-45, 55]) {
             translate([box_x0 - 8, cy - 8, 0]) cube([8, 16, 4]);
             translate([box_x1, cy - 8, 0]) cube([8, 16, 4]);
           }
@@ -189,8 +189,8 @@ module divider_plate() {
 module open_bridge_solid() {
   difference() {
     union() {
-      translate([-bridge_half_w, bridge_z0, canopy_h])
-        cube([bridge_half_w * 2, bridge_z1 - bridge_z0, plate_t]);
+      translate([-bridge_half_w, bridge_y0, canopy_h])
+        cube([bridge_half_w * 2, bridge_y1 - bridge_y0, plate_t]);
       dovetail_spine_pads_flat();
       for (sx = [-1, 1], ly = [legs_rear_y, legs_front_y])
         translate([sx < 0 ? (-bridge_half_w) : (bridge_half_w - 12), ly - 8, 0])
@@ -229,9 +229,9 @@ module left_mask_2d(expand = 0) {
       translate([seam_x - 500, -500]) square([500, 1000]);
       for (yc = dovetail_ys)
         translate([seam_x, 0]) dovetail_2d(yc, dovetail_depth, dovetail_neck, dovetail_head);
-      if (enclosure_mode == "sealed" && rear_wall_key)
-        translate([seam_x - 0.5, box_y0 + 1.4]) square([6.5, wall_t + 4.0]);
       if (enclosure_mode == "sealed" && front_wall_key)
+        translate([seam_x - 0.5, box_y0 + 1.4]) square([6.5, wall_t + 4.0]);
+      if (enclosure_mode == "sealed" && rear_wall_key)
         translate([seam_x - 0.5, box_y1 - 1.4 - (wall_t + 4.0)]) square([6.5, wall_t + 4.0]);
     }
   }

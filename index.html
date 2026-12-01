@@ -5347,12 +5347,13 @@
         const bx = getBoxBounds();
         const ch = getBoxCornerHeights();
         const dovZs = state.enclosureMode === 'sealed' ? getDovetailZs() : [-88, -7, 74];
+        const dovYs = dovZs.map((z) => -z).sort((a, b) => a - b);
         const gp0 = getRoofGeometryParams(0);
         const midH = state.enclosureMode === 'sealed'
           ? Number(ch.hMid.toFixed(2))
           : Number(Math.max(16, state.canopyHeight - ((state.standoffs ? 8 : 0) + LAPTOP_H + 4)).toFixed(2));
         const slopeX = state.enclosureMode === 'sealed' ? Number(gp0.slopeX.toFixed(6)) : 0;
-        const slopeY = state.enclosureMode === 'sealed' ? Number(gp0.slopeZ.toFixed(6)) : 0;
+        const slopeY = state.enclosureMode === 'sealed' ? Number((-gp0.slopeZ).toFixed(6)) : 0;
         const seamX = state.enclosureMode === 'sealed' ? bx.seamX : 0;
         const rearWallKey = hasRearWallKey();
         const frontWallKey = hasFrontWallKey();
@@ -5365,14 +5366,18 @@
             .map((f, idx) => {
               const sp = getFanSpec(f.size);
               const holeD = sp.size === 40 ? 3.4 : 4.4;
-              return '  [' + Math.round(f.cx) + ', ' + Math.round(f.cz) + ', ' + (sp.boreR * 2) + ', ' + sp.pitch + ', ' + holeD + ']' +
+              return '  [' + Math.round(f.cx) + ', ' + Math.round(-f.cz) + ', ' + (sp.boreR * 2) + ', ' + sp.pitch + ', ' + holeD + ']' +
                 (idx < state.fans.length - 1 ? ',' : '') + ' // ' + f.id + ' (' + sp.size + 'mm): ' + f.dir;
             })
             .join('\n')
           : '  // No fans placed';
         const cutoutsList = state.cutouts.length > 0
           ? state.cutouts
-            .map((c, idx) => '  ["' + c.wall + '", ' + Math.round(c.pos) + ', ' + Math.round(c.width) + ', ' + Math.round(c.height) + ', ' + Math.round(c.elev) + ']' + (idx < state.cutouts.length - 1 ? ',' : '') + ' // ' + c.kind)
+            .map((c, idx) => {
+              const scadPos = (c.wall === 'left' || c.wall === 'right') ? Math.round(-c.pos) : Math.round(c.pos);
+              return '  ["' + c.wall + '", ' + scadPos + ', ' + Math.round(c.width) + ', ' + Math.round(c.height) + ', ' + Math.round(c.elev) + ']' +
+                (idx < state.cutouts.length - 1 ? ',' : '') + ' // ' + c.kind;
+            })
             .join('\n')
           : '  // No custom wall cutouts';
 
@@ -5380,8 +5385,8 @@
           '// ============================================================================',
           '// Parametric 3D Printable Cooling Canopy — IdeaPad Gaming 3 15IAH7 (82S9)',
           '// Auto-generated 1:1 from live 3D viewer state (1 unit = 1 mm)',
-          '// Coordinate mapping: X = width, Y = front(+) / rear(-), Z = height up',
-          '// Split halves interlock at X = ' + seamX + ' via ' + dovZs.length + ' vertical-slide dovetails' + keyDesc,
+          '// Coordinate mapping: X = right(+), Y = rear(+) / front(-) [= -viewer_z], Z = height up (right-handed, det = +1)',
+          '// Split halves interlock at X = ' + seamX + ' via ' + dovYs.length + ' vertical-slide dovetails' + keyDesc,
           '// ============================================================================',
           '',
           'part = "all"; // "all" | "left" | "right" | "divider" | "standoffs"',
@@ -5391,8 +5396,8 @@
           'enclosure_mode = "' + state.enclosureMode + '"; // "sealed" | "open"',
           'box_x0 = ' + bx.x0 + ';',
           'box_x1 = ' + bx.x1 + ';',
-          'box_y0 = ' + bx.z0 + ';',
-          'box_y1 = ' + bx.z1 + ';',
+          'box_y0 = ' + (-bx.z1) + ';',
+          'box_y1 = ' + (-bx.z0) + ';',
           'box_x_mid = (box_x0 + box_x1) / 2;',
           'box_y_mid = (box_y0 + box_y1) / 2;',
           'seam_x = ' + seamX + ';',
@@ -5400,18 +5405,18 @@
           'plate_t = ' + PLATE_THICK + ';',
           'mid_h = ' + midH + ';',
           'slope_x = ' + slopeX + '; // dZ/dX (right - left) / width',
-          'slope_y = ' + slopeY + '; // dZ/dY (front - rear) / depth',
+          'slope_y = ' + slopeY + '; // dZ/dY (rear - front) / depth',
           'roof_n_len = sqrt(1 + slope_x * slope_x + slope_y * slope_y);',
           'tilt_x_deg = atan2(slope_y, sqrt(1 + slope_x * slope_x));',
           'tilt_y_deg = -atan(slope_x);',
           'canopy_h = ' + Math.round(state.canopyHeight) + ';',
           'bridge_half_w = ' + CANOPY_HALF_W + ';',
-          'bridge_z0 = ' + CANOPY_Z_MIN + ';',
-          'bridge_z1 = ' + CANOPY_Z_MAX + ';',
-          'legs_rear_y = ' + Math.round(state.legsZ.rear) + ';',
-          'legs_front_y = ' + Math.round(state.legsZ.front) + ';',
+          'bridge_y0 = ' + (-CANOPY_Z_MAX) + ';',
+          'bridge_y1 = ' + (-CANOPY_Z_MIN) + ';',
+          'legs_rear_y = ' + Math.round(-state.legsZ.rear) + ';',
+          'legs_front_y = ' + Math.round(-state.legsZ.front) + ';',
           'divider_enabled = ' + (state.divider ? 'true' : 'false') + ';',
-          'divider_y = ' + DIVIDER_Z + ';',
+          'divider_y = ' + (-DIVIDER_Z) + ';',
           '',
           '// Interlocking Dovetail Joint Parameters (1:1 vertical Z slide-in assembly)',
           'joint_tol = ' + JOINT_TOL + ';',
@@ -5419,7 +5424,7 @@
           'dovetail_neck = ' + DOVETAIL_NECK + ';',
           'dovetail_head = ' + DOVETAIL_HEAD + ';',
           'dovetail_rib_h = ' + DOVETAIL_RIB_H + ';',
-          'dovetail_ys = [' + dovZs.join(', ') + '];',
+          'dovetail_ys = [' + dovYs.join(', ') + '];',
           'rear_wall_key = ' + (rearWallKey ? 'true' : 'false') + ';',
           'front_wall_key = ' + (frontWallKey ? 'true' : 'false') + ';',
           '',
@@ -5427,7 +5432,7 @@
           'fan_pitch = ' + FAN_PITCH + ';',
           'm4_hole_d = 4.4;',
           '',
-          '// Fan parameters [cx, cz, bore_d, pitch, screw_hole_d] (cz maps to OpenSCAD Y)',
+          '// Fan parameters [cx, cy, bore_d, pitch, screw_hole_d] (cy = -viewer_cz)',
           'fans = [',
           fansList,
           '];',
@@ -5463,9 +5468,9 @@
           'module wall_cutouts() {',
           '  for (c = cutouts) {',
           '    w = c[0]; pos = c[1]; cw = c[2]; ch = c[3]; elev = c[4];',
-          '    top_lim = (w == "rear"',
+          '    top_lim = (w == "front"',
           '      ? min(roof_z(pos - cw / 2, box_y0), roof_z(pos + cw / 2, box_y0))',
-          '      : (w == "front"',
+          '      : (w == "rear"',
           '        ? min(roof_z(pos - cw / 2, box_y1), roof_z(pos + cw / 2, box_y1))',
           '        : (w == "left"',
           '          ? min(roof_z(box_x0, pos - cw / 2), roof_z(box_x0, pos + cw / 2))',
@@ -5474,14 +5479,14 @@
           '    if (eff_top > elev + 0.5) {',
           '      cut_z0 = (elev == 0) ? -2 : elev;',
           '      cut_h = (elev == 0) ? (eff_top + 2) : (eff_top - elev);',
-          '      if (w == "rear")',
+          '      if (w == "front")',
           '        translate([pos - cw / 2, box_y0 - 2, cut_z0]) cube([cw, wall_t + 12, cut_h]);',
-          '      else if (w == "front")',
-          '        translate([pos - cw / 2, box_y1 - wall_t - 4, cut_z0]) cube([cw, wall_t + 6, cut_h]);',
+          '      else if (w == "rear")',
+          '        translate([pos - cw / 2, box_y1 - wall_t - 10, cut_z0]) cube([cw, wall_t + 12, cut_h]);',
           '      else if (w == "left")',
-          '        translate([box_x0 - 2, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);',
+          '        translate([box_x0 - 2, pos - cw / 2, cut_z0]) cube([wall_t + 12, cw, cut_h]);',
           '      else',
-          '        translate([box_x1 - wall_t - 4, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);',
+          '        translate([box_x1 - wall_t - 10, pos - cw / 2, cut_z0]) cube([wall_t + 12, cw, cut_h]);',
           '    }',
           '  }',
           '}',
@@ -5500,7 +5505,7 @@
           '  }',
           '}',
           '',
-          'module rear_seam_boss() {',
+          'module front_seam_boss() {',
           '  intersection() {',
           '    translate([seam_x - 2, box_y0 + wall_t - 0.5, 0])',
           '      cube([12, 8.5, mid_h + 220]);',
@@ -5508,7 +5513,7 @@
           '  }',
           '}',
           '',
-          'module front_seam_boss() {',
+          'module rear_seam_boss() {',
           '  intersection() {',
           '    translate([seam_x - 2, box_y1 - wall_t - 8.0, 0])',
           '      cube([12, 8.5, mid_h + 220]);',
@@ -5533,7 +5538,7 @@
           '            roof_halfspace_below(mid_h + plate_t * roof_n_len);',
           '          }',
           '          // 4 Flush Retention Clip Flanges at Base (Z = 0..4)',
-          '          for (cy = [-55, 45]) {',
+          '          for (cy = [-45, 55]) {',
           '            translate([box_x0 - 8, cy - 8, 0]) cube([8, 16, 4]);',
           '            translate([box_x1, cy - 8, 0]) cube([8, 16, 4]);',
           '          }',
@@ -5565,8 +5570,8 @@
           'module open_bridge_solid() {',
           '  difference() {',
           '    union() {',
-          '      translate([-bridge_half_w, bridge_z0, canopy_h])',
-          '        cube([bridge_half_w * 2, bridge_z1 - bridge_z0, plate_t]);',
+          '      translate([-bridge_half_w, bridge_y0, canopy_h])',
+          '        cube([bridge_half_w * 2, bridge_y1 - bridge_y0, plate_t]);',
           '      dovetail_spine_pads_flat();',
           '      for (sx = [-1, 1], ly = [legs_rear_y, legs_front_y])',
           '        translate([sx < 0 ? (-bridge_half_w) : (bridge_half_w - 12), ly - 8, 0])',
@@ -5605,9 +5610,9 @@
           '      translate([seam_x - 500, -500]) square([500, 1000]);',
           '      for (yc = dovetail_ys)',
           '        translate([seam_x, 0]) dovetail_2d(yc, dovetail_depth, dovetail_neck, dovetail_head);',
-          '      if (enclosure_mode == "sealed" && rear_wall_key)',
-          '        translate([seam_x - 0.5, box_y0 + 1.4]) square([6.5, wall_t + 4.0]);',
           '      if (enclosure_mode == "sealed" && front_wall_key)',
+          '        translate([seam_x - 0.5, box_y0 + 1.4]) square([6.5, wall_t + 4.0]);',
+          '      if (enclosure_mode == "sealed" && rear_wall_key)',
           '        translate([seam_x - 0.5, box_y1 - 1.4 - (wall_t + 4.0)]) square([6.5, wall_t + 4.0]);',
           '    }',
           '  }',

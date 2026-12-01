@@ -69,11 +69,11 @@ def make_dovetail_mask_2d(
             (seam_x - 0.5, yc + neck * 0.5),
         ]
         parts.append(m3d.CrossSection([pts]))
-    if rear_wall_key:
+    if front_wall_key:
         parts.append(
             m3d.CrossSection.square((6.5, wall_t + 4.0)).translate((seam_x - 0.5, box_y0 + 1.4))
         )
-    if front_wall_key:
+    if rear_wall_key:
         parts.append(
             m3d.CrossSection.square((6.5, wall_t + 4.0)).translate(
                 (seam_x - 0.5, box_y1 - 1.4 - (wall_t + 4.0))
@@ -205,8 +205,9 @@ def main() -> None:
     box_cfg = cfg["box"]
     box_x0 = float(box_cfg["x0"])
     box_x1 = float(box_cfg["x1"])
-    box_y0 = float(box_cfg["z0"])
-    box_y1 = float(box_cfg["z1"])
+    # Right-handed mapping (det = +1): X = +x, Y = -viewer_z (front = -Y, rear = +Y), Z = +y_up
+    box_y0 = -float(box_cfg["z1"])
+    box_y1 = -float(box_cfg["z0"])
     box_w = box_x1 - box_x0
     box_d = box_y1 - box_y0
     box_x_mid = 0.5 * (box_x0 + box_x1)
@@ -218,7 +219,7 @@ def main() -> None:
     h_right = float(box_cfg["hRight"])
     mid_h = round(0.5 * (h_rear + h_front), 2)
     slope_x = (h_right - h_left) / box_w
-    slope_y = (h_front - h_rear) / box_d
+    slope_y = (h_rear - h_front) / box_d
     roof_n_len = math.sqrt(1.0 + slope_x * slope_x + slope_y * slope_y)
     tilt_x_deg = math.degrees(math.atan2(slope_y, math.sqrt(1.0 + slope_x * slope_x)))
     tilt_y_deg = -math.degrees(math.atan(slope_x))
@@ -230,7 +231,7 @@ def main() -> None:
     dt_neck = float(joint_cfg["neckMm"])
     dt_head = float(joint_cfg["headMm"])
     dt_rib_h = float(joint_cfg["ribThicknessMm"])
-    dt_ys = [float(y) for y in joint_cfg["ys"]]
+    dt_ys = sorted([-float(y) for y in joint_cfg["ys"]])
     rear_wall_key = bool(joint_cfg.get("rearWallKey", True))
     front_wall_key = bool(joint_cfg.get("frontWallKey", False))
 
@@ -252,7 +253,7 @@ def main() -> None:
     clips = []
     for sx in (-1.0, 1.0):
         wall_x = box_x0 if sx < 0 else box_x1
-        for cy in (-55.0, 45.0):
+        for cy in (-45.0, 55.0):
             flange_x = (wall_x - 8.0) if sx < 0 else wall_x
             clips.append(m3d.Manifold.cube((8.0, 16.0, 4.0)).translate((flange_x, cy - 8.0, 0.0)))
             pts = [(-8.0, 4.0), (0.0, 4.0), (0.0, 12.0)] if sx < 0 else [(0.0, 4.0), (8.0, 4.0), (0.0, 12.0)]
@@ -276,7 +277,7 @@ def main() -> None:
         shell_body = shell_body + c
     shell_body = shell_body - inner_cavity
 
-    # 3. Localized dovetail under-roof spine pads + rear & front seam alignment bosses
+    # 3. Localized dovetail under-roof spine pads + front (box_y0) & rear (box_y1) seam alignment bosses
     roof_rib_slab = roof_halfspace_below(mid_h + 0.5 * roof_n_len) - roof_halfspace_below(
         mid_h - dt_rib_h * roof_n_len
     )
@@ -292,18 +293,18 @@ def main() -> None:
     dovetail_pads = (roof_rib_slab ^ pads_union ^ pad_clip) if pads_union is not None else m3d.Manifold()
 
     full_body = shell_body + dovetail_pads
-    if rear_wall_key:
-        rear_boss_raw = m3d.Manifold.cube((12.0, 8.5, mid_h + 220.0)).translate(
-            (seam_x - 2.0, box_y0 + WALL_T - 0.5, 0.0)
-        )
-        full_body = full_body + (rear_boss_raw ^ roof_halfspace_below(mid_h + 0.5 * roof_n_len))
     if front_wall_key:
         front_boss_raw = m3d.Manifold.cube((12.0, 8.5, mid_h + 220.0)).translate(
-            (seam_x - 2.0, box_y1 - WALL_T - 8.0, 0.0)
+            (seam_x - 2.0, box_y0 + WALL_T - 0.5, 0.0)
         )
         full_body = full_body + (front_boss_raw ^ roof_halfspace_below(mid_h + 0.5 * roof_n_len))
+    if rear_wall_key:
+        rear_boss_raw = m3d.Manifold.cube((12.0, 8.5, mid_h + 220.0)).translate(
+            (seam_x - 2.0, box_y1 - WALL_T - 8.0, 0.0)
+        )
+        full_body = full_body + (rear_boss_raw ^ roof_halfspace_below(mid_h + 0.5 * roof_n_len))
 
-    # 4. Subtract dynamic fan bores + M4 screw holes (supports 40/60/80mm)
+    # 4. Subtract dynamic fan bores + M4 screw holes (Y = -viewer_cz)
     fan_cutters = None
     for f in cfg["fans"]:
         bore_r, pitch, hole_r = get_fan_dims(f.get("size", 80))
@@ -312,23 +313,24 @@ def main() -> None:
         for sx in (-1.0, 1.0):
             for sy in (-1.0, 1.0):
                 fc_local = fc_local + m4_cyl.translate((sx * pitch * 0.5, sy * pitch * 0.5, 0.0))
-        fc = fc_local.rotate((tilt_x_deg, tilt_y_deg, 0.0)).translate(
-            (float(f["cx"]), float(f["cz"]), roof_z(float(f["cx"]), float(f["cz"])))
-        )
+        fx = float(f["cx"])
+        fy = -float(f["cz"])
+        fc = fc_local.rotate((tilt_x_deg, tilt_y_deg, 0.0)).translate((fx, fy, roof_z(fx, fy)))
         fan_cutters = fc if fan_cutters is None else (fan_cutters + fc)
 
-    # 5. Subtract custom wall cutouts
+    # 5. Subtract custom wall cutouts (front = box_y0, rear = box_y1, left/right pos -> -pos)
     wall_cutters = []
     cutout_open_boxes = []
     for c in cfg["cutouts"]:
         w = c["wall"]
-        pos = float(c["pos"])
+        raw_pos = float(c["pos"])
+        pos = -raw_pos if w in ("left", "right") else raw_pos
         cw = float(c["width"])
         ch = float(c["height"])
         elev = float(c["elev"])
-        if w == "rear":
+        if w == "front":
             top_lim = min(roof_z(pos - cw * 0.5, box_y0), roof_z(pos + cw * 0.5, box_y0)) - 3.0
-        elif w == "front":
+        elif w == "rear":
             top_lim = min(roof_z(pos - cw * 0.5, box_y1), roof_z(pos + cw * 0.5, box_y1)) - 3.0
         elif w == "left":
             top_lim = min(roof_z(box_x0, pos - cw * 0.5), roof_z(box_x0, pos + cw * 0.5)) - 3.0
@@ -339,12 +341,12 @@ def main() -> None:
             continue
         cut_z0 = -2.0 if elev == 0.0 else elev
         cut_h = (eff_top + 2.0) if elev == 0.0 else (eff_top - elev)
-        if w == "rear":
+        if w == "front":
             wc = m3d.Manifold.cube((cw, WALL_T + 12.0, cut_h)).translate((pos - cw * 0.5, box_y0 - 2.0, cut_z0))
             probe = m3d.Manifold.cube((max(4.0, cw - 4.0), WALL_T + 12.0, max(3.0, eff_top - elev - 2.0))).translate(
                 (pos - max(2.0, cw * 0.5 - 2.0), box_y0 - 2.0, elev + 1.0)
             )
-        elif w == "front":
+        elif w == "rear":
             wc = m3d.Manifold.cube((cw, WALL_T + 12.0, cut_h)).translate((pos - cw * 0.5, box_y1 - WALL_T - 10.0, cut_z0))
             probe = m3d.Manifold.cube((max(4.0, cw - 4.0), WALL_T + 12.0, max(3.0, eff_top - elev - 2.0))).translate(
                 (pos - max(2.0, cw * 0.5 - 2.0), box_y1 - WALL_T - 10.0, elev + 1.0)
@@ -387,23 +389,25 @@ def main() -> None:
     left_half = assembled ^ left_cutter
     right_half = assembled - right_cutter
 
-    # 7. Automated geometric verification assertions (Manifold CSG checks)
+    # 7. Automated geometric verification assertions (Manifold CSG + non-mirrored handedness checks)
     overlap_vol = (left_half ^ right_half).volume()
     assert overlap_vol == 0.0, f"Expected 0.0 overlap between halves, got {overlap_vol}"
+    if h_rear > h_front:
+        assert roof_z(box_x_mid, box_y1) > roof_z(box_x_mid, box_y0), "Expected rear (+Y) taller than front (-Y)!"
 
     ssd_cx = float(cfg["ssd"]["x"])
-    ssd_cz = float(cfg["ssd"]["z"])
+    ssd_cy = -float(cfg["ssd"]["z"])
     ssd_w = SSD_D if cfg["ssd"].get("rotated") else SSD_W
     ssd_d = SSD_W if cfg["ssd"].get("rotated") else SSD_D
     ssd_probe = m3d.Manifold.cube((ssd_w, ssd_d, SSD_H)).translate(
-        (ssd_cx - ssd_w * 0.5, ssd_cz - ssd_d * 0.5, -4.0)
+        (ssd_cx - ssd_w * 0.5, ssd_cy - ssd_d * 0.5, -4.0)
     )
     ssd_hit_vol = (assembled ^ ssd_probe).volume()
     assert ssd_hit_vol == 0.0, f"SSD collides with canopy: vol={ssd_hit_vol}"
 
     # Verify clearance from SSD top (13.0 mm above canopy Z=0) to sloped inner ceiling
     ssd_corners = [
-        (ssd_cx + dx * ssd_w * 0.5, ssd_cz + dy * ssd_d * 0.5)
+        (ssd_cx + dx * ssd_w * 0.5, ssd_cy + dy * ssd_d * 0.5)
         for dx in (-1.0, 1.0)
         for dy in (-1.0, 1.0)
     ]
@@ -413,10 +417,12 @@ def main() -> None:
     # Verify fan bores & cutout openings are completely open
     for idx, f in enumerate(cfg["fans"]):
         bore_r, _, _ = get_fan_dims(f.get("size", 80))
+        fx = float(f["cx"])
+        fy = -float(f["cz"])
         probe = (
             m3d.Manifold.cylinder(30.0, bore_r - 2.0, circular_segments=32, center=True)
             .rotate((tilt_x_deg, tilt_y_deg, 0.0))
-            .translate((float(f["cx"]), float(f["cz"]), roof_z(float(f["cx"]), float(f["cz"]))))
+            .translate((fx, fy, roof_z(fx, fy)))
         )
         v = (assembled ^ probe).volume()
         assert v == 0.0, f"Fan {idx} bore blocked: vol={v}"
@@ -424,7 +430,16 @@ def main() -> None:
     for cid, cprobe in cutout_open_boxes:
         assert (assembled ^ cprobe).volume() == 0.0, f"Wall cutout {cid} blocked!"
 
-    # Verify dovetail tenons + rear & front seam alignment keys engage left & clear right
+    # Handedness check: front-right vent (pos > seam_x) must cut right_half and leave left_half solid
+    for c in cfg["cutouts"]:
+        if c["wall"] == "front" and float(c["pos"]) > seam_x + 20.0:
+            cpos = float(c["pos"])
+            copen = m3d.Manifold.cube((10.0, WALL_T + 8.0, 6.0)).translate((cpos - 5.0, box_y0 - 2.0, 3.0))
+            cmirror = m3d.Manifold.cube((10.0, WALL_T + 8.0, 6.0)).translate((-cpos - 5.0, box_y0 - 2.0, 3.0))
+            assert (right_half ^ copen).volume() == 0.0, f"Front-right vent {c['id']} missing from right_half!"
+            assert (left_half ^ cmirror).volume() > 50.0, f"Unexpected mirror cutout on left_half for {c['id']}!"
+
+    # Verify dovetail tenons + front & rear seam alignment keys engage left & clear right
     for yc in dt_ys:
         dt_probe = m3d.Manifold.cube((4.0, 6.0, 2.0)).translate(
             (seam_x + 4.0, yc - 3.0, roof_z(seam_x + 6.0, yc) - 1.0)
@@ -432,25 +447,25 @@ def main() -> None:
         assert (left_half ^ dt_probe).volume() > 15.0, f"Dovetail missing in left_half at y={yc}"
         assert (right_half ^ dt_probe).volume() == 0.0, f"Dovetail pocket blocked in right_half at y={yc}"
 
-    if rear_wall_key:
-        rear_seam_h = roof_z(seam_x + 3.0, box_y0) - 2.0
-        rear_probe_z0 = min(20.0, max(2.0, rear_seam_h - 14.0))
-        rear_probe_h = max(4.0, min(18.0, rear_seam_h - rear_probe_z0))
-        rear_key_probe = m3d.Manifold.cube((3.0, 3.0, rear_probe_h)).translate(
-            (seam_x + 1.5, box_y0 + 3.0, rear_probe_z0)
-        )
-        assert (left_half ^ rear_key_probe).volume() > 25.0, "Rear alignment key missing!"
-        assert (right_half ^ rear_key_probe).volume() == 0.0, "Rear alignment key pocket blocked!"
-
     if front_wall_key:
-        front_seam_h = roof_z(seam_x + 3.0, box_y1) - 2.0
+        front_seam_h = roof_z(seam_x + 3.0, box_y0) - 2.0
         front_probe_z0 = 3.0
         front_probe_h = max(4.0, min(10.0, front_seam_h - front_probe_z0))
         front_key_probe = m3d.Manifold.cube((3.0, 3.0, front_probe_h)).translate(
-            (seam_x + 1.5, box_y1 - 6.0, front_probe_z0)
+            (seam_x + 1.5, box_y0 + 3.0, front_probe_z0)
         )
         assert (left_half ^ front_key_probe).volume() > 25.0, "Front alignment key missing!"
         assert (right_half ^ front_key_probe).volume() == 0.0, "Front alignment key pocket blocked!"
+
+    if rear_wall_key:
+        rear_seam_h = roof_z(seam_x + 3.0, box_y1) - 2.0
+        rear_probe_z0 = min(20.0, max(2.0, rear_seam_h - 14.0))
+        rear_probe_h = max(4.0, min(18.0, rear_seam_h - rear_probe_z0))
+        rear_key_probe = m3d.Manifold.cube((3.0, 3.0, rear_probe_h)).translate(
+            (seam_x + 1.5, box_y1 - 6.0, rear_probe_z0)
+        )
+        assert (left_half ^ rear_key_probe).volume() > 25.0, "Rear alignment key missing!"
+        assert (right_half ^ rear_key_probe).volume() == 0.0, "Rear alignment key pocket blocked!"
 
     # 8. Export binary STLs & run Trimesh watertightness/component/bed-fit checks
     left_print_m = snap_to_print_bed(left_half, tilt_x_deg, tilt_y_deg)
@@ -579,13 +594,13 @@ def main() -> None:
         for c in cfg["cutouts"]
     )
     q1 = render_shaded_quadrant(
-        lm_upright, 700, 500, (-58.0, 22.0, -32.0), (217, 119, 6),
-        "1. Assembled Isometric (3/4 View)", f"Left (#d97706) + Right (#64748b) interlocked at X = {int(round(seam_x))}",
+        lm_upright, 700, 500, (-62.0, 0.0, -24.0), (217, 119, 6),
+        "1. Front-Right 3/4 Upright View", f"Left (#d97706) + Right (#64748b) | Front vent on Front-Right",
         secondary_mesh=rm_upright, secondary_rgb=(100, 116, 139)
     )
     q2 = render_shaded_quadrant(
         lm_upright, 700, 500, (0.0, 0.0, 0.0), (217, 119, 6),
-        "2. Top Orthographic View (X-Y)", f"{len(cfg['fans'])}x fans + {len(dt_ys)}x dovetails + {keys_desc}",
+        "2. Top Orthographic View (Rear=+Y Top, Front=-Y Bot)", f"{len(cfg['fans'])}x fans + {len(dt_ys)}x dovetails + {keys_desc}",
         secondary_mesh=rm_upright, secondary_rgb=(100, 116, 139)
     )
     lp_print = loaded_meshes["01_canopy_left_print.stl"]
@@ -600,7 +615,7 @@ def main() -> None:
     )
     q4 = render_shaded_quadrant(
         lm_upright, 700, 500, (-90.0, 0.0, 0.0), (217, 119, 6),
-        "4. Front / Rear Cutout Profile", f"{cut_desc} + {keys_desc}",
+        "4. Front Wall Elevation (X Left->Right)", f"{cut_desc} + {keys_desc}",
         secondary_mesh=rm_upright, secondary_rgb=(100, 116, 139)
     )
 
