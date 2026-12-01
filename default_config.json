@@ -32,25 +32,33 @@
       "id": "fan0",
       "cx": -82,
       "cz": -60,
-      "dir": "in"
+      "size": 80,
+      "dir": "in",
+      "label": "Quạt 1 (Sau T)"
     },
     {
       "id": "fan1",
       "cx": 82,
       "cz": -60,
-      "dir": "in"
+      "size": 80,
+      "dir": "in",
+      "label": "Quạt 2 (Sau P)"
     },
     {
       "id": "fan2",
       "cx": -82,
       "cz": 42,
-      "dir": "in"
+      "size": 80,
+      "dir": "in",
+      "label": "Quạt 3 (Trước T)"
     },
     {
       "id": "fan3",
       "cx": 82,
       "cz": 42,
-      "dir": "in"
+      "size": 80,
+      "dir": "in",
+      "label": "Quạt 4 (Trước P)"
     }
   ],
   "pod": {

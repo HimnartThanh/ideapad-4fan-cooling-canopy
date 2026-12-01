@@ -13,8 +13,8 @@ Mô phỏng 3D CAD tương tác + file tham số OpenSCAD (`.scad`) + bộ file 
 | [`user_config.json`](./user_config.json) | Cấu hình JSON cuối cùng của bạn (`height = 82 mm`, `tilt = -10°`, quạt `±72, -53` & `±111, +46`, rãnh cáp sau `71×14 mm`, khe xả áp trước `24×14 mm`). |
 | [`ideapad_4fan_custom.scad`](./ideapad_4fan_custom.scad) | Mã nguồn OpenSCAD đồng bộ 1:1 với [`user_config.json`](./user_config.json) (tích hợp **3 khớp mộng đuôi én + khóa thành sau + tai ngàm vát 45°**). |
 | [`scripts/generate_stl.py`](./scripts/generate_stl.py) | Script Python (`manifold3d` + `trimesh`) sinh cả bộ `.STL` và `.3MF` từ `user_config.json` kèm kiểm tra `watertight`, `unit="millimeter"`, bàn `220×220 mm`, không giao cắt SSD/quạt/lỗ khoét. |
-| [`index.html`](./index.html) | Trình mô phỏng 3D tương tác trên web (hỗ trợ kéo chỉnh 4 cạnh dài/rộng hộp kín với đồng bộ L/R & F/B, chỉnh chiều cao từng thành Sau/Trước/Trái/Phải theo mặt mái phẳng 2 trục, khoét khe thoát gió/dây trên 4 thành hộp — GitHub Pages: `https://himnartthanh.github.io/ideapad-4fan-cooling-canopy/`). |
-| [`default_config.json`](./default_config.json) | Cấu hình JSON mặc định ban đầu của trình mô phỏng (gồm kích thước/chiều cao 4 cạnh `box` & vị trí ghép `seamX`). |
+| [`index.html`](./index.html) | Trình mô phỏng 3D tương tác trên web (hỗ trợ thêm/bớt `0–12` quạt cỡ `40/60/80 mm`, xếp **3 quạt hàng ngang** kể cả đè qua khớp nối giữa + quạt 4cm xả, kéo chỉnh 4 cạnh dài/rộng & chiều cao 4 thành hộp 2 trục, khoét khe thoát gió/dây trên 4 thành — GitHub Pages: `https://himnartthanh.github.io/ideapad-4fan-cooling-canopy/`). |
+| [`default_config.json`](./default_config.json) | Cấu hình JSON mặc định ban đầu của trình mô phỏng (gồm kích thước/chiều cao 4 cạnh `box`, kích thước từng quạt `size`, & vị trí ghép `seamX`). |
 
 ---
 

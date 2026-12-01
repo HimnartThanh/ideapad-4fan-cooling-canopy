@@ -430,32 +430,48 @@
 
         <!-- 1-Click Airflow Scenarios -->
         <div class="space-y-1.5">
-          <span class="text-xs font-medium block">Kịch bản thử nghiệm nhanh</span>
-          <div class="grid grid-cols-3 gap-1.5">
+          <span class="text-xs font-medium block">Kịch bản bố trí nhanh</span>
+          <div class="grid grid-cols-2 gap-1.5">
             <button type="button" data-scenario="all_in"
               class="scenario-btn min-h-[44px] px-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d97706]">
-              4 Thổi vào (SSD giữa)
+              4 Quạt (2×2 mặc định)
             </button>
-            <button type="button" data-scenario="trap"
-              class="scenario-btn min-h-[44px] px-2 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-              Thử bẫy đoản mạch
+            <button type="button" data-scenario="row3"
+              class="scenario-btn min-h-[44px] px-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+              3 Quạt 8cm hàng ngang
+            </button>
+            <button type="button" data-scenario="row3_40out"
+              class="scenario-btn min-h-[44px] px-2 rounded-lg border border-[#0ea5e9]/45 bg-[#0ea5e9]/12 hover:bg-[#0ea5e9]/20 text-[#0ea5e9] text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]">
+              3×8cm ngang + 1×4cm xả
             </button>
             <button type="button" data-scenario="dual"
               class="scenario-btn min-h-[44px] px-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d97706]">
-              2 Khoang (SSD trước)
+              2 Khoang (Push-Pull)
             </button>
           </div>
         </div>
 
-        <!-- Per-Fan IN / OUT Flip Grid -->
-        <div class="space-y-1.5">
-          <span class="text-xs font-medium block">Bấm từng quạt để lật mặt Thổi vào / Hút ra</span>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-flip-fan="0" class="fan-dir-btn min-h-[44px] px-2.5 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]"></button>
-            <button type="button" data-flip-fan="1" class="fan-dir-btn min-h-[44px] px-2.5 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]"></button>
-            <button type="button" data-flip-fan="2" class="fan-dir-btn min-h-[44px] px-2.5 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]"></button>
-            <button type="button" data-flip-fan="3" class="fan-dir-btn min-h-[44px] px-2.5 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]"></button>
+        <!-- Dynamic Fan Manager (Add/Remove, Size, IN/OUT Flip) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium">Quản lý quạt trên mái (bấm lật Thổi/Hút)</span>
+            <span id="valFanCount" class="text-xs font-mono tabular-nums font-semibold text-[#0ea5e9]">4 quạt</span>
           </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btnAddFan80" type="button"
+              class="min-h-[44px] px-2 rounded-lg border border-[#0ea5e9]/45 bg-[#0ea5e9]/12 hover:bg-[#0ea5e9]/20 text-[#0ea5e9] text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]">
+              + Quạt 8cm
+            </button>
+            <button id="btnAddFan40" type="button"
+              class="min-h-[44px] px-2 rounded-lg border border-[#d97706]/45 bg-[#d97706]/12 hover:bg-[#d97706]/20 text-[#d97706] text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d97706]">
+              + Quạt 4cm
+            </button>
+            <button id="btnArrangeRow3" type="button"
+              class="min-h-[44px] px-2 rounded-lg border border-emerald-500/45 bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-500 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+              Xếp 3 ngang
+            </button>
+          </div>
+          <div id="fanDirGrid" class="grid grid-cols-2 gap-1.5" role="group" aria-label="Danh sách quạt trên mái"></div>
         </div>
       </section>
 
@@ -570,15 +586,9 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="Chọn bộ phận để di chuyển">
+        <div id="partChipGrid" class="grid grid-cols-2 gap-1.5" role="group" aria-label="Chọn bộ phận để di chuyển">
           <button type="button" data-part="ssd" class="part-chip min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]">Box SSD</button>
           <button type="button" data-part="pod" class="part-chip min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]">Điều tốc</button>
-          <button type="button" data-part="fan0" class="part-chip min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]">Quạt 1 (Sau T)</button>
-          <button type="button" data-part="fan1" class="part-chip min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]">Quạt 2 (Sau P)</button>
-          <button type="button" data-part="fan2" class="part-chip min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]">Quạt 3 (Trước T)</button>
-          <button type="button" data-part="fan3" class="part-chip min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]">Quạt 4 (Trước P)</button>
-          <button type="button" data-part="legs_rear" class="part-chip leg-chip min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]">2 Chân sau</button>
-          <button type="button" data-part="legs_front" class="part-chip leg-chip min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]">2 Chân trước</button>
         </div>
 
         <!-- Selected Part Inspector Card -->
@@ -637,10 +647,24 @@
           </div>
 
           <div id="fanActions" class="hidden space-y-2 pt-1">
-            <button id="btnInspectorFlipFan" type="button"
-              class="w-full min-h-[44px] px-3 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]">
-              Lật chiều quạt này (Thổi vào / Hút ra)
-            </button>
+            <div class="space-y-1">
+              <span class="text-xs text-[var(--muted-foreground)] block">Cỡ quạt đang chọn</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-fan-size="40" class="fan-size-btn min-h-[44px] rounded-lg border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]">40×40 mm</button>
+                <button type="button" data-fan-size="60" class="fan-size-btn min-h-[44px] rounded-lg border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]">60×60 mm</button>
+                <button type="button" data-fan-size="80" class="fan-size-btn min-h-[44px] rounded-lg border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]">80×80 mm</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btnInspectorFlipFan" type="button"
+                class="min-h-[44px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]">
+                Lật Thổi / Hút
+              </button>
+              <button id="btnDeleteFan" type="button"
+                class="min-h-[44px] px-2.5 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                Xóa quạt này
+              </button>
+            </div>
             <label class="min-h-[44px] flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] cursor-pointer select-none">
               <span class="text-xs">Đối xứng Trái–Phải khi kéo quạt</span>
               <input id="chkMirrorFans" type="checkbox" class="w-4 h-4 accent-[#d97706] rounded cursor-pointer" />
@@ -776,8 +800,8 @@
             <dd id="specSideGap" class="font-mono tabular-nums font-medium">Thoáng 100% (4 khe)</dd>
           </div>
           <div class="flex justify-between gap-2">
-            <dt class="text-[var(--muted-foreground)]">Tâm lỗ ốc quạt 80mm:</dt>
-            <dd class="font-mono tabular-nums font-medium">71.5 × 71.5 mm</dd>
+            <dt class="text-[var(--muted-foreground)]">Tâm lỗ ốc quạt:</dt>
+            <dd class="font-mono tabular-nums font-medium">80: 71.5 · 60: 50 · 40: 32 mm</dd>
           </div>
           <div class="flex justify-between gap-2">
             <dt class="text-[var(--muted-foreground)]">Vật liệu khuyến nghị:</dt>
@@ -874,6 +898,13 @@
       const FAN_BORE_R = 38;     // Diameter 76 mm
       const FAN_PITCH = 71.5;
 
+      function getFanSpec(size) {
+        const s = Number(size) === 40 ? 40 : (Number(size) === 60 ? 60 : 80);
+        if (s === 40) return { size: 40, half: 20, boreR: 18, pitch: 32,   screwR: 1.8, hubR: 8,  halfTile: 22 };
+        if (s === 60) return { size: 60, half: 30, boreR: 28, pitch: 50,   screwR: 2.2, hubR: 11, halfTile: 32 };
+        return               { size: 80, half: 40, boreR: 38, pitch: 71.5, screwR: 2.6, hubR: 14, halfTile: 42 };
+      }
+
       const DOVETAIL_DEPTH = 10;
       const DOVETAIL_NECK = 11;
       const DOVETAIL_HEAD = 17;
@@ -897,10 +928,10 @@
 
       function createDefaultFans() {
         return [
-          { id: 'fan0', side: 'left',  cx: -82, cz: -60, dir: 'in', label: 'Quạt 1 (Sau Trái)' },
-          { id: 'fan1', side: 'right', cx:  82, cz: -60, dir: 'in', label: 'Quạt 2 (Sau Phải)' },
-          { id: 'fan2', side: 'left',  cx: -82, cz:  42, dir: 'in', label: 'Quạt 3 (Trước Trái)' },
-          { id: 'fan3', side: 'right', cx:  82, cz:  42, dir: 'in', label: 'Quạt 4 (Trước Phải)' }
+          { id: 'fan0', cx: -82, cz: -60, size: 80, dir: 'in', label: 'Quạt 1 (Sau T)' },
+          { id: 'fan1', cx:  82, cz: -60, size: 80, dir: 'in', label: 'Quạt 2 (Sau P)' },
+          { id: 'fan2', cx: -82, cz:  42, size: 80, dir: 'in', label: 'Quạt 3 (Trước T)' },
+          { id: 'fan3', cx:  82, cz:  42, size: 80, dir: 'in', label: 'Quạt 4 (Trước P)' }
         ];
       }
 
@@ -922,6 +953,7 @@
         fanThickness: 25,
         ssd: { x: 0, z: -56, rotated: false },
         fans: createDefaultFans(),
+        nextFanId: 4,
         cutouts: createDefaultCutouts(),
         nextCutoutId: 3,
         mirrorFans: false,
@@ -939,6 +971,17 @@
         fanAngle: 0,
         preset: 'iso'
       };
+
+      function findFan(id) {
+        return state.fans.find((f) => f.id === id) || null;
+      }
+
+      function getFanExplodeSign(f, bx) {
+        if (!f) return 0;
+        const seamX = state.enclosureMode === 'sealed' ? (bx || getBoxBounds()).seamX : 0;
+        if (Math.abs(f.cx - seamX) <= 2) return 0;
+        return f.cx < seamX ? -1 : 1;
+      }
 
       function getBoxBounds() {
         const b = state.box;
@@ -959,12 +1002,141 @@
 
       function getDovetailZs() {
         const bx = getBoxBounds();
-        const a = Math.round(bx.z0 + 20);
-        const b = Math.round(bx.z1 - 20);
-        if (b - a < 90) {
-          return [Math.round(bx.z0 + (b - a) * 0.3), Math.round(bx.z1 - (b - a) * 0.3)];
+        const holes = [];
+        for (let i = 0; i < state.fans.length; i++) {
+          const f = state.fans[i];
+          const sp = getFanSpec(f.size);
+          if (f.cx - sp.halfTile - 12 < bx.seamX && f.cx + sp.halfTile + 12 > bx.seamX) {
+            holes.push([f.cz - sp.halfTile - 5, f.cz + sp.halfTile + 5]);
+          }
         }
-        return [a, Math.round((a + b) * 0.5), b];
+        const rawSegs = subtractIntervals(bx.z0 + 16, bx.z1 - 16, holes);
+        const segs = rawSegs.filter((s) => s[1] - s[0] >= 18);
+        if (segs.length === 0) return [];
+        if (segs.length === 1) {
+          const a = segs[0][0], b = segs[0][1], len = b - a;
+          if (len >= 120) return [Math.round(a + 4), Math.round((a + b) * 0.5), Math.round(b - 4)];
+          if (len >= 58) return [Math.round(a + 12), Math.round(b - 12)];
+          return [Math.round((a + b) * 0.5)];
+        }
+        if (segs.length === 2) {
+          const out = [];
+          for (let i = 0; i < 2; i++) {
+            const a = segs[i][0], b = segs[i][1];
+            if (b - a >= 64 && out.length < 2) {
+              out.push(Math.round(a + 14), Math.round(b - 14));
+            } else {
+              out.push(Math.round((a + b) * 0.5));
+            }
+          }
+          return out.slice(0, 3);
+        }
+        return [
+          Math.round((segs[0][0] + segs[0][1]) * 0.5),
+          Math.round((segs[Math.floor(segs.length / 2)][0] + segs[Math.floor(segs.length / 2)][1]) * 0.5),
+          Math.round((segs[segs.length - 1][0] + segs[segs.length - 1][1]) * 0.5)
+        ];
+      }
+
+      function addFan(size) {
+        if (state.fans.length >= 12) return null;
+        const s = Number(size) === 40 ? 40 : (Number(size) === 60 ? 60 : 80);
+        const sp = getFanSpec(s);
+        const bx = getBoxBounds();
+        const b = getFanBounds({ size: s });
+        const zCands = [
+          Math.round(Math.max(b.minZ, Math.min(b.maxZ, -58))),
+          Math.round(Math.max(b.minZ, Math.min(b.maxZ, 42))),
+          Math.round(Math.max(b.minZ, Math.min(b.maxZ, 0))),
+          Math.round(Math.max(b.minZ, Math.min(b.maxZ, bx.z1 - sp.half - 6))),
+          Math.round(Math.max(b.minZ, Math.min(b.maxZ, bx.z0 + sp.half + 6))),
+          -24, 64
+        ];
+        const xCands = [
+          Math.round(bx.xMid), -84, 84, -44, 44, -124, 124, -142, 142
+        ];
+        let bestX = Math.round(bx.xMid);
+        let bestZ = zCands[0];
+        let placed = false;
+        for (let zi = 0; zi < zCands.length && !placed; zi++) {
+          const cz = Math.round(Math.max(b.minZ, Math.min(b.maxZ, zCands[zi])));
+          for (let xi = 0; xi < xCands.length && !placed; xi++) {
+            const cx = Math.round(Math.max(b.minX, Math.min(b.maxX, xCands[xi])));
+            let conflict = false;
+            for (let fi = 0; fi < state.fans.length; fi++) {
+              const o = state.fans[fi];
+              const spO = getFanSpec(o.size);
+              if (Math.abs(cx - o.cx) < sp.half + spO.half + 4 && Math.abs(cz - o.cz) < sp.half + spO.half + 4) {
+                conflict = true;
+                break;
+              }
+            }
+            if (!conflict) {
+              bestX = cx;
+              bestZ = cz;
+              placed = true;
+            }
+          }
+        }
+        const id = 'fan' + state.nextFanId++;
+        const fan = {
+          id,
+          cx: bestX,
+          cz: bestZ,
+          size: s,
+          dir: 'in',
+          label: 'Quạt ' + (state.fans.length + 1) + ' (' + (s === 40 ? '4cm' : (s === 60 ? '6cm' : '8cm')) + ')'
+        };
+        state.fans.push(fan);
+        state.selectedPart = id;
+        clampAllParts();
+        return fan;
+      }
+
+      function deleteFan(id) {
+        const idx = state.fans.findIndex((f) => f.id === id);
+        if (idx === -1) return false;
+        state.fans.splice(idx, 1);
+        if (state.selectedPart === id) {
+          state.selectedPart = state.fans.length > 0 ? state.fans[0].id : 'ssd';
+        }
+        clampAllParts();
+        return true;
+      }
+
+      function arrangeRow3(withFront40Out) {
+        state.enclosureMode = 'sealed';
+        let bx = getBoxBounds();
+        if (bx.w < 262) {
+          const midX = Math.round(bx.xMid);
+          state.box.x0 = Math.max(-190, midX - 132);
+          state.box.x1 = Math.min(190, state.box.x0 + 264);
+          clampBoxState();
+          bx = getBoxBounds();
+        }
+        const step = Math.min(86, Math.max(83, Math.floor((bx.w - 92) * 0.5)));
+        const rearZ = Math.round(Math.max(bx.z0 + 44, -58));
+        const xMid = Math.round(bx.xMid);
+        const nid = state.nextFanId;
+        state.fans = [
+          { id: 'fan' + nid,       cx: xMid - step, cz: rearZ, size: 80, dir: 'in', label: 'Quạt 1 (Hàng Trái)' },
+          { id: 'fan' + (nid + 1), cx: xMid,        cz: rearZ, size: 80, dir: 'in', label: 'Quạt 2 (Hàng Giữa)' },
+          { id: 'fan' + (nid + 2), cx: xMid + step, cz: rearZ, size: 80, dir: 'in', label: 'Quạt 3 (Hàng Phải)' }
+        ];
+        state.nextFanId = nid + 3;
+        if (withFront40Out) {
+          const frontZ = Math.round(Math.min(bx.z1 - 24, Math.max(rearZ + 66, 68)));
+          state.fans.push({
+            id: 'fan' + state.nextFanId++,
+            cx: xMid,
+            cz: frontZ,
+            size: 40,
+            dir: 'out',
+            label: 'Quạt 4 (Xả 4cm)'
+          });
+        }
+        state.selectedPart = state.fans[1].id;
+        clampAllParts();
       }
 
       function getBoxCornerHeights() {
@@ -1653,17 +1825,23 @@
         const isSealed = state.enclosureMode === 'sealed';
         const fans = state.fans;
 
-        // 1. Chamber classification & Short-Circuit Detection
+        // 1. Chamber classification & Short-Circuit Detection (area-weighted for mixed 40/60/80mm fans)
         const shortCircuits = [];
         const pushPullTunnels = [];
         let rearShortCircuitRatio = 0;
 
-        if (isSealed) {
+        if (isSealed && fans.length > 0) {
+          const fanAreaW = (f) => {
+            const sp = getFanSpec(f.size);
+            return (sp.boreR * sp.boreR) / (FAN_BORE_R * FAN_BORE_R);
+          };
           if (!state.divider) {
             const ins = fans.filter((f) => f.dir === 'in');
             const outs = fans.filter((f) => f.dir === 'out');
             if (ins.length > 0 && outs.length > 0) {
-              rearShortCircuitRatio = Math.min(ins.length, outs.length) / ins.length;
+              const inArea = ins.reduce((s, f) => s + fanAreaW(f), 0);
+              const outArea = outs.reduce((s, f) => s + fanAreaW(f), 0);
+              rearShortCircuitRatio = Math.min(1, outArea / Math.max(0.2, inArea));
               for (let i = 0; i < ins.length; i++) {
                 let bestOut = outs[0], bestD = Infinity;
                 for (let j = 0; j < outs.length; j++) {
@@ -1680,7 +1858,9 @@
             const rIn = rearFans.filter((f) => f.dir === 'in');
             const rOut = rearFans.filter((f) => f.dir === 'out');
             if (rIn.length > 0 && rOut.length > 0) {
-              rearShortCircuitRatio = Math.min(rIn.length, rOut.length) / rIn.length;
+              const rInArea = rIn.reduce((s, f) => s + fanAreaW(f), 0);
+              const rOutArea = rOut.reduce((s, f) => s + fanAreaW(f), 0);
+              rearShortCircuitRatio = Math.min(1, rOutArea / Math.max(0.2, rInArea));
               for (let i = 0; i < rIn.length; i++) {
                 let bestOut = rOut[0], bestD = Infinity;
                 for (let j = 0; j < rOut.length; j++) {
@@ -1694,7 +1874,6 @@
             const fIn = frontFans.filter((f) => f.dir === 'in');
             const fOut = frontFans.filter((f) => f.dir === 'out');
             if (fIn.length > 0 && fOut.length > 0) {
-              // Intentional Push-Pull tunnel across the Front SSD chamber
               for (let i = 0; i < fIn.length; i++) {
                 let bestOut = fOut[0], bestD = Infinity;
                 for (let j = 0; j < fOut.length; j++) {
@@ -1712,14 +1891,21 @@
         let covR = 0;
         let intakeFightCount = 0;
         let totalInFans = 0;
+        let totalInArea = 0;
+        let seamCrossCount = 0;
+        const bxOptAll = getBoxBounds();
 
         for (let i = 0; i < fans.length; i++) {
           const f = fans[i];
-          const alignL = Math.exp(-((f.cx + 82) * (f.cx + 82) + (f.cz + 60) * (f.cz + 60)) / (2 * 52 * 52));
-          const alignR = Math.exp(-((f.cx - 82) * (f.cx - 82) + (f.cz + 60) * (f.cz + 60)) / (2 * 52 * 52));
+          const sp = getFanSpec(f.size);
+          const areaW = (sp.boreR * sp.boreR) / (FAN_BORE_R * FAN_BORE_R);
+          if (Math.abs(f.cx - bxOptAll.seamX) < sp.half + 2) seamCrossCount++;
+          const alignL = areaW * Math.exp(-((f.cx + 82) * (f.cx + 82) + (f.cz + 60) * (f.cz + 60)) / (2 * 52 * 52));
+          const alignR = areaW * Math.exp(-((f.cx - 82) * (f.cx - 82) + (f.cz + 60) * (f.cz + 60)) / (2 * 52 * 52));
           const maxVentAlign = Math.max(alignL, alignR);
           if (f.dir === 'in') {
             totalInFans++;
+            totalInArea += areaW;
             covL += alignL;
             covR += alignR;
           } else if (maxVentAlign > 0.35) {
@@ -1759,8 +1945,10 @@
         let ssdOutNearby = 0;
         for (let i = 0; i < fans.length; i++) {
           const f = fans[i];
+          const sp = getFanSpec(f.size);
+          const areaW = (sp.boreR * sp.boreR) / (FAN_BORE_R * FAN_BORE_R);
           const d = Math.hypot(f.cx - state.ssd.x, f.cz - state.ssd.z);
-          const prox = Math.exp(-(d * d) / (2 * 64 * 64));
+          const prox = areaW * Math.exp(-(d * d) / (2 * 64 * 64));
           if (f.dir === 'in') ssdInCov += prox;
           else ssdOutNearby += prox;
         }
@@ -1781,12 +1969,12 @@
           tunnelBonus = 48 * bestAlign;
         }
 
-        const rearPlenumWash = (isSealed && rearShortCircuitRatio === 0 && totalInFans >= 3 && state.ssd.z < -11)
+        const rearPlenumWash = (isSealed && rearShortCircuitRatio <= 0.16 && totalInArea >= 2.2 && state.ssd.z < -11)
           ? (18 + (state.boxTilt <= -4 ? Math.min(10, Math.abs(state.boxTilt)) : 0))
           : 0;
 
         let rawSsd = Math.min(1.0, ssdInCov) * 68 + 18 * Math.min(1.0, ssdInCov > 0.3 ? 1 : 0) + tunnelBonus + rearPlenumWash;
-        if (isSealed && rearShortCircuitRatio > 0 && !state.divider) {
+        if (isSealed && rearShortCircuitRatio > 0.16 && !state.divider) {
           rawSsd *= (1 - 0.35 * rearShortCircuitRatio);
         }
         if (tunnelBonus < 10 && rearPlenumWash === 0 && ssdInCov < 0.25 && ssdOutNearby > 0.35) {
@@ -1806,15 +1994,21 @@
         if (dividerHit) rawHealth -= 25;
         if (isSealed && cableCutoutCount === 0) rawHealth -= 8;
         if (leakRatio > 0) rawHealth -= Math.round(26 * leakRatio);
-        if (isSealed && rearShortCircuitRatio === 0 && totalInFans >= 3 && totalVentAreaMm2 === 0) rawHealth -= 4;
-        if (totalInFans === 0) rawHealth -= 40;
+        if (isSealed && rearShortCircuitRatio === 0 && totalInArea >= 2.2 && totalVentAreaMm2 === 0) rawHealth -= 4;
+        if (fans.length === 0 || totalInFans === 0) rawHealth -= 40;
         if (!isSealed) rawHealth -= 12;
         const airflowHealth = Math.round(Math.max(0, Math.min(100, rawHealth)));
 
         const totalScore = Math.round(0.50 * cpuScore + 0.25 * ssdScore + 0.25 * airflowHealth);
 
-        // 5. Vietnamese Diagnostics & Temperature Estimate
+        // 5. Vietnamese Diagnostics & Guidance
         const notes = [];
+        if (fans.length === 0) {
+          notes.push({
+            level: 'error',
+            text: 'Chưa có quạt nào trên mái — bấm "+ Quạt 8cm", "+ Quạt 4cm" hoặc "Xếp 3 ngang" để đặt quạt.'
+          });
+        }
         if (dividerHit) {
           notes.push({
             level: 'error',
@@ -1827,12 +2021,17 @@
             text: 'THIẾU LỖ LUỒN DÂY SSD: Hộp kín chưa có rãnh ra dây USB-C cho box ACASIS — bấm "+ Lỗ luồn dây" ở bảng dưới.'
           });
         }
-        if (rearShortCircuitRatio > 0.05) {
+        if (rearShortCircuitRatio > 0.16) {
           notes.push({
             level: 'error',
             text: state.divider
               ? 'BẪY ĐOẢN MẠCH KHOANG SAU: Quạt thổi vào và hút ra đang chung khoang CPU/GPU, gió đi tắt qua nhau thay vì chui vào máy.'
-              : 'BẪY ĐOẢN MẠCH GIÓ: Hộp không có vách ngăn mà lại có cả quạt thổi vào lẫn hút ra — gió bị hút tắt ngang, mất áp lực ép vào laptop.'
+              : 'BẪY ĐOẢN MẠCH GIÓ: Hộp không có vách ngăn mà lại có cả quạt thổi vào lẫn hút ra công suất lớn — gió bị hút tắt ngang, mất áp lực ép vào laptop.'
+          });
+        } else if (rearShortCircuitRatio > 0.01 && !state.divider) {
+          notes.push({
+            level: 'good',
+            text: 'Quạt xả nhỏ ở khoang trước chỉ trích một phần áp dư (' + Math.round(rearShortCircuitRatio * 100) + '%), vẫn giữ tốt áp dương đẩy vào CPU/GPU và làm mát dòng thoát qua SSD.'
           });
         }
         if (intakeFightCount > 0) {
@@ -1841,10 +2040,10 @@
             text: 'HÚT NGƯỢC QUẠT ZIN: Có ' + intakeFightCount + ' quạt trên vùng khe hút đáy đang đặt HÚT RA, kéo ngược chiều hút của quạt tản nhiệt laptop.'
           });
         }
-        if (totalInFans === 0) {
+        if (fans.length > 0 && totalInFans === 0) {
           notes.push({
             level: 'error',
-            text: 'Cả 4 quạt đều đang HÚT RA, không có nguồn khí mát thổi bù cho 2 quạt zin.'
+            text: 'Tất cả ' + fans.length + ' quạt đều đang HÚT RA, không có nguồn khí mát thổi bù cho 2 quạt zin.'
           });
         }
         if (leakRatio > 0.05) {
@@ -1853,10 +2052,10 @@
             text: 'Tổng diện tích khe khoét (' + Math.round(totalVentAreaMm2) + ' mm²) quá lớn — áp suất dương trong hộp bị thoát bớt ra ngoài.'
           });
         }
-        if (isSealed && rearShortCircuitRatio === 0 && totalInFans >= 3 && totalVentAreaMm2 === 0) {
+        if (isSealed && rearShortCircuitRatio === 0 && totalInArea >= 2.2 && totalVentAreaMm2 === 0) {
           notes.push({
             level: 'warn',
-            text: 'Hộp bịt kín 100% với 4 quạt thổi vào dễ bị dư áp/ù gió ở 12V — nên mở 1 khe xả áp nhỏ hoặc hạ nguồn xuống 7–9V.'
+            text: 'Hộp bịt kín 100% với ' + totalInFans + ' quạt thổi vào dễ bị dư áp/ù gió ở 12V — nên mở 1 khe xả áp nhỏ hoặc hạ nguồn xuống 7–9V.'
           });
         }
         if (ventOverlapMm2 >= 1) {
@@ -1872,25 +2071,30 @@
           });
         }
         if (isSealed) {
-          const bxOpt = getBoxBounds();
-          if (bxOpt.x0 < -172 || bxOpt.x1 > 172) {
+          if (bxOptAll.x0 < -172 || bxOptAll.x1 > 172) {
             notes.push({
               level: 'warn',
-              text: 'Chiều ngang hộp (' + bxOpt.x0 + '…' + (bxOpt.x1 >= 0 ? '+' : '') + bxOpt.x1 + ' mm) đang vượt bề ngang thân máy (±172 mm) — kiểm tra khoảng trống 2 bên.'
+              text: 'Chiều ngang hộp (' + bxOptAll.x0 + '…' + (bxOptAll.x1 >= 0 ? '+' : '') + bxOptAll.x1 + ' mm) đang vượt bề ngang thân máy (±172 mm) — kiểm tra khoảng trống 2 bên.'
             });
           }
-          if (bxOpt.z0 < -120) {
+          if (bxOptAll.z0 < -120) {
             notes.push({
               level: 'warn',
-              text: 'Mép sau hộp (' + bxOpt.z0 + ' mm) kéo sát cụm khe tản nhiệt/cổng sau laptop — kiểm tra không chạm bản lề.'
+              text: 'Mép sau hộp (' + bxOptAll.z0 + ' mm) kéo sát cụm khe tản nhiệt/cổng sau laptop — kiểm tra không chạm bản lề.'
             });
           }
         }
-        if (rearShortCircuitRatio === 0 && intakeFightCount === 0 && !dividerHit) {
+        if (seamCrossCount > 0) {
+          notes.push({
+            level: 'good',
+            text: 'Có ' + seamCrossCount + ' quạt nằm ngang đường ghép giữa (X=' + bxOptAll.seamX + '): lỗ quạt tự chia đôi 2 nửa Trái/Phải và khung 4 ốc M4 giữ cố định mối nối rất chắc.'
+          });
+        }
+        if (rearShortCircuitRatio <= 0.16 && intakeFightCount === 0 && !dividerHit && fans.length > 0) {
           if (baseCov < 0.65) {
             notes.push({
               level: 'warn',
-              text: '2 quạt hàng sau đang hơi lệch khỏi tâm khe hút CPU/GPU (±82, -60) — kéo lại gần tâm để tăng điểm CPU/GPU.'
+              text: 'Các quạt hàng sau đang hơi lệch khỏi 2 khe hút CPU/GPU (±82, -60) — kéo lại gần tâm hoặc dùng nút "Xếp 3 ngang" để tăng điểm CPU/GPU.'
             });
           }
           if (ssdScore < 72) {
@@ -1911,7 +2115,7 @@
           } else if (isSealed && state.ssd.z < -11 && totalVentAreaMm2 >= 400 && totalVentAreaMm2 <= 2200) {
             notes.push({
               level: 'good',
-              text: 'Hộp kín 4 quạt (vát ' + state.boxTilt + '°) có rãnh cáp USB-C riêng và khe xả áp ' + Math.round(totalVentAreaMm2) + ' mm²: đủ áp suất ép máy mà không bị dội gió ù quạt.'
+              text: 'Hộp kín ' + fans.length + ' quạt (vát ' + state.boxTilt + '°) có rãnh cáp USB-C riêng và khe xả áp ' + Math.round(totalVentAreaMm2) + ' mm²: đủ áp suất ép máy mà không bị dội gió ù quạt.'
             });
           } else if (isSealed) {
             notes.push({
@@ -1993,40 +2197,96 @@
         state.ssd.z = Math.round(Math.max(b.minZ, Math.min(b.maxZ, nz)));
       }
 
-      function getFanBounds(idx) {
-        const f = state.fans[idx];
-        const sib = state.fans[(idx + 2) % 4];
-        const isRear = idx === 0 || idx === 1;
+      function getFanBounds(fanOrId) {
+        const f = typeof fanOrId === 'string' ? findFan(fanOrId) : fanOrId;
+        const sp = getFanSpec(f ? f.size : 80);
         if (state.enclosureMode === 'sealed') {
           const bx = getBoxBounds();
+          const pad = sp.half + 3;
           return {
-            minX: f.side === 'left' ? bx.x0 + 44 : bx.seamX + 44,
-            maxX: f.side === 'left' ? bx.seamX - 44 : bx.x1 - 44,
-            minZ: isRear ? bx.z0 + 44 : Math.max(bx.z0 + 128, sib.cz + 84),
-            maxZ: isRear ? Math.min(bx.z1 - 128, sib.cz - 84) : bx.z1 - 44
+            minX: Math.ceil(bx.x0 + pad),
+            maxX: Math.floor(bx.x1 - pad),
+            minZ: Math.ceil(bx.z0 + pad),
+            maxZ: Math.floor(bx.z1 - pad)
           };
         }
+        const padOpen = sp.half + 2;
         return {
-          minX: f.side === 'left' ? -138 : 60,
-          maxX: f.side === 'left' ? -60 : 138,
-          minZ: isRear ? -62 : Math.max(-62, sib.cz + 88),
-          maxZ: isRear ? Math.min(40, sib.cz - 88) : 40
+          minX: Math.ceil(-CANOPY_HALF_W + 18 + sp.half),
+          maxX: Math.floor(CANOPY_HALF_W - 18 - sp.half),
+          minZ: Math.ceil(CANOPY_Z_MIN + padOpen),
+          maxZ: Math.floor(CANOPY_Z_MAX - padOpen)
         };
       }
 
-      function setFanPosition(idx, newCx, newCz) {
-        const f = state.fans[idx];
-        const b = getFanBounds(idx);
-        f.cx = Math.round(Math.max(b.minX, Math.min(b.maxX, newCx)));
-        f.cz = Math.round(Math.max(b.minZ, Math.min(b.maxZ, newCz)));
+      function resolveFanOverlap(f, tx, tz) {
+        const sp = getFanSpec(f.size);
+        const b = getFanBounds(f);
+        let cx = Math.round(Math.max(b.minX, Math.min(b.maxX, tx)));
+        let cz = Math.round(Math.max(b.minZ, Math.min(b.maxZ, tz)));
+        for (let pass = 0; pass < 3; pass++) {
+          let hit = null;
+          for (let i = 0; i < state.fans.length; i++) {
+            const o = state.fans[i];
+            if (o === f || o.id === f.id) continue;
+            const spO = getFanSpec(o.size);
+            const req = sp.half + spO.half + 2;
+            const ox = req - Math.abs(cx - o.cx);
+            const oz = req - Math.abs(cz - o.cz);
+            if (ox > 0 && oz > 0) {
+              hit = { o, req, ox, oz };
+              break;
+            }
+          }
+          if (!hit) return { cx, cz, ok: true };
+          if (hit.ox <= hit.oz) {
+            const signX = cx >= hit.o.cx ? 1 : -1;
+            cx = Math.round(Math.max(b.minX, Math.min(b.maxX, hit.o.cx + signX * hit.req)));
+          } else {
+            const signZ = cz >= hit.o.cz ? 1 : -1;
+            cz = Math.round(Math.max(b.minZ, Math.min(b.maxZ, hit.o.cz + signZ * hit.req)));
+          }
+        }
+        for (let i = 0; i < state.fans.length; i++) {
+          const o = state.fans[i];
+          if (o === f || o.id === f.id) continue;
+          const spO = getFanSpec(o.size);
+          const req = sp.half + spO.half + 2;
+          if (Math.abs(cx - o.cx) < req && Math.abs(cz - o.cz) < req) {
+            return { cx, cz, ok: false };
+          }
+        }
+        return { cx, cz, ok: true };
+      }
+
+      function setFanPosition(fanOrId, newCx, newCz) {
+        const f = typeof fanOrId === 'number' ? state.fans[fanOrId] : findFan(fanOrId);
+        if (!f) return;
+        const oldCx = f.cx, oldCz = f.cz;
+        const res = resolveFanOverlap(f, newCx, newCz);
+        if (!res.ok) return;
+        f.cx = res.cx;
+        f.cz = res.cz;
         if (state.mirrorFans) {
           const bx = getBoxBounds();
-          const oppIdx = idx ^ 1;
-          const opp = state.fans[oppIdx];
-          const ob = getFanBounds(oppIdx);
-          const mirrorCx = state.enclosureMode === 'sealed' ? (bx.xMid * 2 - f.cx) : -f.cx;
-          opp.cx = Math.round(Math.max(ob.minX, Math.min(ob.maxX, mirrorCx)));
-          opp.cz = Math.round(Math.max(ob.minZ, Math.min(ob.maxZ, f.cz)));
+          const midX = state.enclosureMode === 'sealed' ? bx.xMid : 0;
+          if (Math.abs(f.cx - midX) > 10) {
+            const targetOppX = Math.round(midX * 2 - oldCx);
+            let opp = null, bestD = 75;
+            for (let i = 0; i < state.fans.length; i++) {
+              const cand = state.fans[i];
+              if (cand === f || cand.size !== f.size) continue;
+              const d = Math.hypot(cand.cx - targetOppX, cand.cz - oldCz);
+              if (d < bestD) { bestD = d; opp = cand; }
+            }
+            if (opp) {
+              const resOpp = resolveFanOverlap(opp, midX * 2 - f.cx, f.cz);
+              if (resOpp.ok) {
+                opp.cx = resOpp.cx;
+                opp.cz = resOpp.cz;
+              }
+            }
+          }
         }
       }
 
@@ -2035,10 +2295,11 @@
           clampBoxState();
         }
         setSsdPosition(state.ssd.x, state.ssd.z);
-        for (let i = 0; i < 4; i++) {
-          const b = getFanBounds(i);
-          state.fans[i].cx = Math.round(Math.max(b.minX, Math.min(b.maxX, state.fans[i].cx)));
-          state.fans[i].cz = Math.round(Math.max(b.minZ, Math.min(b.maxZ, state.fans[i].cz)));
+        for (let i = 0; i < state.fans.length; i++) {
+          const f = state.fans[i];
+          const b = getFanBounds(f);
+          f.cx = Math.round(Math.max(b.minX, Math.min(b.maxX, f.cx)));
+          f.cz = Math.round(Math.max(b.minZ, Math.min(b.maxZ, f.cz)));
         }
         const bx = getBoxBounds();
         state.pod.z = Math.round(Math.max(bx.z0 + 26, Math.min(bx.z1 - 26, state.pod.z)));
@@ -2057,8 +2318,8 @@
       function setPartCoords(partId, nx, nz) {
         if (partId === 'ssd') {
           setSsdPosition(nx, nz);
-        } else if (partId && partId.startsWith('fan')) {
-          setFanPosition(Number(partId.slice(3)), nx, nz);
+        } else if (partId && findFan(partId)) {
+          setFanPosition(partId, nx, nz);
         } else if (partId === 'pod') {
           const bx = getBoxBounds();
           const minZ = state.enclosureMode === 'sealed' ? bx.z0 + 26 : -86;
@@ -2092,14 +2353,13 @@
             minX: b.minX, maxX: b.maxX, minZ: b.minZ, maxZ: b.maxZ
           };
         }
-        if (partId && partId.startsWith('fan')) {
-          const idx = Number(partId.slice(3));
-          const f = state.fans[idx];
-          const b = getFanBounds(idx);
+        const fMeta = partId ? findFan(partId) : null;
+        if (fMeta) {
+          const b = getFanBounds(fMeta);
           return {
-            title: f.label + (f.dir === 'in' ? ' [Thổi vào]' : ' [Hút ra]'),
+            title: fMeta.label + ' [' + (fMeta.size || 80) + 'mm · ' + (fMeta.dir === 'in' ? 'Thổi vào' : 'Hút ra') + ']',
             hasX: true, hasZ: true,
-            x: f.cx, z: f.cz,
+            x: fMeta.cx, z: fMeta.cz,
             minX: b.minX, maxX: b.maxX, minZ: b.minZ, maxZ: b.maxZ
           };
         }
@@ -2628,11 +2888,68 @@
         }
       }
 
+      function clipHalfPlane2DX(poly, isMin, bound) {
+        if (!poly.length) return [];
+        const out = [];
+        const eps = 1e-6;
+        const inside = (p) => isMin ? p[0] >= bound - eps : p[0] <= bound + eps;
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i];
+          const b = poly[(i + 1) % poly.length];
+          const inA = inside(a);
+          const inB = inside(b);
+          if (inA && inB) {
+            out.push(b);
+          } else if (inA && !inB) {
+            const t = (bound - a[0]) / ((b[0] - a[0]) || 1e-9);
+            out.push([bound, a[1] + (b[1] - a[1]) * t]);
+          } else if (!inA && inB) {
+            const t = (bound - a[0]) / ((b[0] - a[0]) || 1e-9);
+            out.push([bound, a[1] + (b[1] - a[1]) * t], b);
+          }
+        }
+        return out;
+      }
+
+      function clipPoly2DX(poly, minX, maxX) {
+        let p = poly;
+        if (minX !== undefined) p = clipHalfPlane2DX(p, true, minX);
+        if (maxX !== undefined) p = clipHalfPlane2DX(p, false, maxX);
+        return p;
+      }
+
+      function clipSeg2DX(p0, p1, minX, maxX) {
+        let ax = p0[0], az = p0[1], bx = p1[0], bz = p1[1];
+        if (minX !== undefined) {
+          if (ax < minX && bx < minX) return null;
+          if (ax < minX) {
+            const t = (minX - ax) / ((bx - ax) || 1e-9);
+            ax = minX; az = az + (bz - az) * t;
+          } else if (bx < minX) {
+            const t = (minX - bx) / ((ax - bx) || 1e-9);
+            bx = minX; bz = bz + (az - bz) * t;
+          }
+        }
+        if (maxX !== undefined) {
+          if (ax > maxX && bx > maxX) return null;
+          if (ax > maxX) {
+            const t = (maxX - ax) / ((bx - ax) || 1e-9);
+            ax = maxX; az = az + (bz - az) * t;
+          } else if (bx > maxX) {
+            const t = (maxX - bx) / ((ax - bx) || 1e-9);
+            bx = maxX; bz = bz + (az - bz) * t;
+          }
+        }
+        if (Math.hypot(bx - ax, bz - az) <= 0.05) return null;
+        return [[ax, az], [bx, bz]];
+      }
+
       function pushTiltedFanPlateWithHole(faces, edges, opts) {
-        const { cx, ay, cz, ly0, ly1, halfW, halfD, holeR, segs = 32, sinT, cosT, basis, color, stroke, boreColor, bias = 0, alpha = 1 } = opts;
+        const { cx, ay, cz, ly0, ly1, halfW, halfD, holeR, segs = 32, clipMinX, clipMaxX, sinT, cosT, basis, color, stroke, boreColor, bias = 0, alpha = 1 } = opts;
         const rgb = hexToRgb(color);
         const boreRgb = hexToRgb(boreColor || color);
         const pt = (lx, ly, lz) => toSlopedWorld(cx, ay, cz, lx, ly, lz, sinT, cosT, basis);
+        const hasClip = clipMinX !== undefined || clipMaxX !== undefined;
 
         const inner = [];
         const outer = [];
@@ -2655,39 +2972,60 @@
           const i0 = inner[i], i1 = inner[j];
           const o0 = outer[i], o1 = outer[j];
 
-          const topQ = ensureOutwardQuad(
-            [pt(i0[0], ly1, i0[1]), pt(o0[0], ly1, o0[1]), pt(o1[0], ly1, o1[1]), pt(i1[0], ly1, i1[1])],
-            nUp
-          );
-          faces.push({ pts: topQ.pts, n: topQ.n, rgb, stroke: null, bias, alpha });
+          if (!hasClip) {
+            const topQ = ensureOutwardQuad(
+              [pt(i0[0], ly1, i0[1]), pt(o0[0], ly1, o0[1]), pt(o1[0], ly1, o1[1]), pt(i1[0], ly1, i1[1])],
+              nUp
+            );
+            faces.push({ pts: topQ.pts, n: topQ.n, rgb, stroke: null, bias, alpha });
 
-          const botQ = ensureOutwardQuad(
-            [pt(i0[0], ly0, i0[1]), pt(o0[0], ly0, o0[1]), pt(o1[0], ly0, o1[1]), pt(i1[0], ly0, i1[1])],
-            nDn
-          );
-          faces.push({ pts: botQ.pts, n: botQ.n, rgb, stroke: null, bias, alpha });
+            const botQ = ensureOutwardQuad(
+              [pt(i0[0], ly0, i0[1]), pt(o0[0], ly0, o0[1]), pt(o1[0], ly0, o1[1]), pt(i1[0], ly0, i1[1])],
+              nDn
+            );
+            faces.push({ pts: botQ.pts, n: botQ.n, rgb, stroke: null, bias, alpha });
+          } else {
+            const cp = clipPoly2DX([i0, o0, o1, i1], clipMinX, clipMaxX);
+            for (let k = 1; k < cp.length - 1; k++) {
+              const pA = cp[0], pB = cp[k], pC = cp[k + 1];
+              if (Math.abs((pB[0] - pA[0]) * (pC[1] - pA[1]) - (pB[1] - pA[1]) * (pC[0] - pA[0])) < 1e-3) continue;
+              const topTri = ensureOutwardQuad(
+                [pt(pA[0], ly1, pA[1]), pt(pB[0], ly1, pB[1]), pt(pC[0], ly1, pC[1]), pt(pC[0], ly1, pC[1])],
+                nUp
+              );
+              faces.push({ pts: topTri.pts, n: topTri.n, rgb, stroke: null, bias, alpha });
+              const botTri = ensureOutwardQuad(
+                [pt(pA[0], ly0, pA[1]), pt(pB[0], ly0, pB[1]), pt(pC[0], ly0, pC[1]), pt(pC[0], ly0, pC[1])],
+                nDn
+              );
+              faces.push({ pts: botTri.pts, n: botTri.n, rgb, stroke: null, bias, alpha });
+            }
+          }
 
-          const midX = (i0[0] + i1[0]) * 0.5;
-          const midZ = (i0[1] + i1[1]) * 0.5;
-          const inDir = rotNormalX([-midX, 0, -midZ], sinT, cosT, basis);
-          const boreQ = ensureOutwardQuad(
-            [pt(i0[0], ly0, i0[1]), pt(i1[0], ly0, i1[1]), pt(i1[0], ly1, i1[1]), pt(i0[0], ly1, i0[1])],
-            inDir
-          );
-          faces.push({ pts: boreQ.pts, n: boreQ.n, rgb: boreRgb, stroke: null, bias, alpha });
+          const boreSeg = hasClip ? clipSeg2DX(i0, i1, clipMinX, clipMaxX) : [i0, i1];
+          if (boreSeg) {
+            const ba = boreSeg[0], bb = boreSeg[1];
+            const inDir = rotNormalX([-(ba[0] + bb[0]) * 0.5, 0, -(ba[1] + bb[1]) * 0.5], sinT, cosT, basis);
+            const boreQ = ensureOutwardQuad(
+              [pt(ba[0], ly0, ba[1]), pt(bb[0], ly0, bb[1]), pt(bb[0], ly1, bb[1]), pt(ba[0], ly1, ba[1])],
+              inDir
+            );
+            faces.push({ pts: boreQ.pts, n: boreQ.n, rgb: boreRgb, stroke: null, bias, alpha });
+            if (stroke) {
+              edges.push({ a: pt(ba[0], ly1, ba[1]), b: pt(bb[0], ly1, bb[1]), color: stroke, width: 1.1, bias: bias - 0.6 });
+              edges.push({ a: pt(ba[0], ly0, ba[1]), b: pt(bb[0], ly0, bb[1]), color: stroke, width: 0.8, bias: bias - 0.6 });
+            }
+          }
 
-          const omx = (o0[0] + o1[0]) * 0.5;
-          const omz = (o0[1] + o1[1]) * 0.5;
-          const outDir = rotNormalX([omx, 0, omz], sinT, cosT, basis);
-          const wallQ = ensureOutwardQuad(
-            [pt(o0[0], ly0, o0[1]), pt(o1[0], ly0, o1[1]), pt(o1[0], ly1, o1[1]), pt(o0[0], ly1, o0[1])],
-            outDir
-          );
-          faces.push({ pts: wallQ.pts, n: wallQ.n, rgb, stroke: null, bias, alpha });
-
-          if (stroke) {
-            edges.push({ a: pt(i0[0], ly1, i0[1]), b: pt(i1[0], ly1, i1[1]), color: stroke, width: 1.1, bias: bias - 0.6 });
-            edges.push({ a: pt(i0[0], ly0, i0[1]), b: pt(i1[0], ly0, i1[1]), color: stroke, width: 0.8, bias: bias - 0.6 });
+          const wallSeg = hasClip ? clipSeg2DX(o0, o1, clipMinX, clipMaxX) : [o0, o1];
+          if (wallSeg) {
+            const wa = wallSeg[0], wb = wallSeg[1];
+            const outDir = rotNormalX([(wa[0] + wb[0]) * 0.5, 0, (wa[1] + wb[1]) * 0.5], sinT, cosT, basis);
+            const wallQ = ensureOutwardQuad(
+              [pt(wa[0], ly0, wa[1]), pt(wb[0], ly0, wb[1]), pt(wb[0], ly1, wb[1]), pt(wa[0], ly1, wa[1])],
+              outDir
+            );
+            faces.push({ pts: wallQ.pts, n: wallQ.n, rgb, stroke: null, bias, alpha });
           }
         }
 
@@ -2695,9 +3033,14 @@
           const sq = [[-halfW, -halfD], [halfW, -halfD], [halfW, halfD], [-halfW, halfD]];
           for (let k = 0; k < 4; k++) {
             const nk = (k + 1) % 4;
-            edges.push({ a: pt(sq[k][0], ly1, sq[k][1]), b: pt(sq[nk][0], ly1, sq[nk][1]), color: stroke, width: 1, bias: bias - 0.8 });
-            edges.push({ a: pt(sq[k][0], ly0, sq[k][1]), b: pt(sq[nk][0], ly0, sq[nk][1]), color: stroke, width: 1, bias: bias - 0.8 });
-            edges.push({ a: pt(sq[k][0], ly0, sq[k][1]), b: pt(sq[k][0], ly1, sq[k][1]), color: stroke, width: 1, bias: bias - 0.8 });
+            const eSeg = hasClip ? clipSeg2DX(sq[k], sq[nk], clipMinX, clipMaxX) : [sq[k], sq[nk]];
+            if (eSeg) {
+              edges.push({ a: pt(eSeg[0][0], ly1, eSeg[0][1]), b: pt(eSeg[1][0], ly1, eSeg[1][1]), color: stroke, width: 1, bias: bias - 0.8 });
+              edges.push({ a: pt(eSeg[0][0], ly0, eSeg[0][1]), b: pt(eSeg[1][0], ly0, eSeg[1][1]), color: stroke, width: 1, bias: bias - 0.8 });
+            }
+            if (!hasClip || ((clipMinX === undefined || sq[k][0] >= clipMinX - 0.1) && (clipMaxX === undefined || sq[k][0] <= clipMaxX + 0.1))) {
+              edges.push({ a: pt(sq[k][0], ly0, sq[k][1]), b: pt(sq[k][0], ly1, sq[k][1]), color: stroke, width: 1, bias: bias - 0.8 });
+            }
           }
         }
       }
@@ -3095,17 +3438,11 @@
               });
             }
 
-            // Sealed Sloped Roof Lid partitioned cleanly into 5 Z-bands with zero overlaps
-            const halfFans = state.fans
-              .filter((f) => f.side === side)
-              .slice()
-              .sort((a, b) => a.cz - b.cz);
-
-            const fR = halfFans[0];
-            const fF = halfFans[1];
-            const halfTile = 42; // 84 x 84 mm bay tile (< 84+ mm separation => zero overlap)
-            const zR0 = fR.cz - halfTile, zR1 = fR.cz + halfTile;
-            const zF0 = fF.cz - halfTile, zF1 = fF.cz + halfTile;
+            // Sealed Sloped Roof Lid partitioned cleanly for ANY 0..N fans (including center seam straddling)
+            const halfFans = state.fans.filter((f) => {
+              const sp = getFanSpec(f.size);
+              return f.cx + sp.halfTile > xMinHalf + 0.2 && f.cx - sp.halfTile < xMaxHalf - 0.2;
+            });
 
             function roofStrip(wx0, wx1, z0, z1) {
               if (wx1 - wx0 <= 0.3 || z1 - z0 <= 0.3) return;
@@ -3117,30 +3454,53 @@
               });
             }
 
-            // Band 1: Behind rear fan
-            roofStrip(xMinHalf, xMaxHalf, bx.z0, zR0);
-            // Band 2: Rear fan row (left strip + hole bay + right strip)
-            roofStrip(xMinHalf, fR.cx - halfTile, zR0, zR1);
-            pushTiltedFanPlateWithHole(faces, edges, {
-              cx: fR.cx + xShift, ay: gp.yRoofAt(fR.cx, fR.cz), cz: fR.cz,
-              ly0: 0, ly1: PLATE_THICK,
-              halfW: halfTile * xScaleRoof, halfD: halfTile * zScaleRoof, holeR: FAN_BORE_R, segs: 32,
-              sinT, cosT, basis: gp.basis, color: col, stroke: str, boreColor: boreCol, alpha: roofAlpha
-            });
-            roofStrip(fR.cx + halfTile, xMaxHalf, zR0, zR1);
-            // Band 3: Between rear & front fans
-            roofStrip(xMinHalf, xMaxHalf, zR1, zF0);
-            // Band 4: Front fan row
-            roofStrip(xMinHalf, fF.cx - halfTile, zF0, zF1);
-            pushTiltedFanPlateWithHole(faces, edges, {
-              cx: fF.cx + xShift, ay: gp.yRoofAt(fF.cx, fF.cz), cz: fF.cz,
-              ly0: 0, ly1: PLATE_THICK,
-              halfW: halfTile * xScaleRoof, halfD: halfTile * zScaleRoof, holeR: FAN_BORE_R, segs: 32,
-              sinT, cosT, basis: gp.basis, color: col, stroke: str, boreColor: boreCol, alpha: roofAlpha
-            });
-            roofStrip(fF.cx + halfTile, xMaxHalf, zF0, zF1);
-            // Band 5: In front of front fan
-            roofStrip(xMinHalf, xMaxHalf, zF1, bx.z1);
+            const zSet = [bx.z0, bx.z1];
+            for (let fi = 0; fi < halfFans.length; fi++) {
+              const f = halfFans[fi];
+              const sp = getFanSpec(f.size);
+              zSet.push(Math.max(bx.z0, Math.min(bx.z1, f.cz - sp.halfTile)));
+              zSet.push(Math.max(bx.z0, Math.min(bx.z1, f.cz + sp.halfTile)));
+            }
+            zSet.sort((a, b) => a - b);
+            const zCuts = [];
+            for (let zi = 0; zi < zSet.length; zi++) {
+              if (zCuts.length === 0 || zSet[zi] - zCuts[zCuts.length - 1] > 0.25) {
+                zCuts.push(zSet[zi]);
+              }
+            }
+            for (let zi = 0; zi < zCuts.length - 1; zi++) {
+              const za = zCuts[zi], zb = zCuts[zi + 1];
+              if (zb - za <= 0.3) continue;
+              const zMidBand = (za + zb) * 0.5;
+              const xHoles = [];
+              for (let fi = 0; fi < halfFans.length; fi++) {
+                const f = halfFans[fi];
+                const sp = getFanSpec(f.size);
+                if (zMidBand > f.cz - sp.halfTile + 0.05 && zMidBand < f.cz + sp.halfTile - 0.05) {
+                  const hx0 = Math.max(xMinHalf, f.cx - sp.halfTile);
+                  const hx1 = Math.min(xMaxHalf, f.cx + sp.halfTile);
+                  if (hx1 - hx0 > 0.2) xHoles.push([hx0, hx1]);
+                }
+              }
+              const xSegs = subtractIntervals(xMinHalf, xMaxHalf, xHoles);
+              for (let si = 0; si < xSegs.length; si++) {
+                roofStrip(xSegs[si][0], xSegs[si][1], za, zb);
+              }
+            }
+            for (let fi = 0; fi < halfFans.length; fi++) {
+              const f = halfFans[fi];
+              const sp = getFanSpec(f.size);
+              const clipMinX = f.cx - sp.halfTile < xMinHalf - 0.05 ? (xMinHalf - f.cx) * xScaleRoof : undefined;
+              const clipMaxX = f.cx + sp.halfTile > xMaxHalf + 0.05 ? (xMaxHalf - f.cx) * xScaleRoof : undefined;
+              pushTiltedFanPlateWithHole(faces, edges, {
+                cx: f.cx + xShift, ay: gp.yRoofAt(f.cx, f.cz), cz: f.cz,
+                ly0: 0, ly1: PLATE_THICK,
+                halfW: sp.halfTile * xScaleRoof, halfD: sp.halfTile * zScaleRoof,
+                holeR: sp.boreR, segs: 32,
+                clipMinX, clipMaxX,
+                sinT, cosT, basis: gp.basis, color: col, stroke: str, boreColor: boreCol, alpha: roofAlpha
+              });
+            }
 
             // Interlocking Roof Dovetails (X = bx.seamX seam) + Collinear Rear-Wall Alignment Key
             for (let di = 0; di < dovZs.length; di++) {
@@ -3346,37 +3706,35 @@
             boxOut(16, 182, CANOPY_Z_MIN, -106);
             boxOut(16, 182, 84, CANOPY_Z_MAX);
 
+            const xMinOpen = isLeft ? -CANOPY_HALF_W : 0;
+            const xMaxOpen = isLeft ? 0 : CANOPY_HALF_W;
             const halfFans = state.fans
-              .filter((f) => f.side === side)
+              .filter((f) => {
+                const sp = getFanSpec(f.size);
+                return f.cx + sp.half + 2 > xMinOpen + 0.2 && f.cx - (sp.half + 2) < xMaxOpen - 0.2;
+              })
               .slice()
               .sort((a, b) => a.cz - b.cz);
 
             for (let i = 0; i < halfFans.length; i++) {
               const f = halfFans[i];
-              const absCx = Math.abs(f.cx);
+              const sp = getFanSpec(f.size);
+              const bayHalf = sp.half + 4;
               const wx = f.cx + xShift;
+              const clipMinX = f.cx - bayHalf < xMinOpen - 0.05 ? (xMinOpen - f.cx) : undefined;
+              const clipMaxX = f.cx + bayHalf > xMaxOpen + 0.05 ? (xMaxOpen - f.cx) : undefined;
               pushTiltedFanPlateWithHole(faces, edges, {
                 cx: wx, ay: y0, cz: f.cz, ly0: 0, ly1: PLATE_THICK,
-                halfW: 44, halfD: 44, holeR: FAN_BORE_R, segs: 32,
+                halfW: bayHalf, halfD: bayHalf, holeR: sp.boreR, segs: 32,
+                clipMinX, clipMaxX,
                 sinT: 0, cosT: 1, color, stroke, boreColor
               });
-              if (absCx - 44 > 16.5) boxOut(16, absCx - 44, f.cz - 6, f.cz + 6);
-              if (182 - (absCx + 44) > 0.5) boxOut(absCx + 44, 182, f.cz - 6, f.cz + 6);
-            }
-
-            if (halfFans.length === 2) {
-              const fR = halfFans[0], fF = halfFans[1];
-              const rAbs = Math.abs(fR.cx), fAbs = Math.abs(fF.cx);
-              if (fR.cz - 44 > -105.5) boxOut(rAbs - 6, rAbs + 6, -106, fR.cz - 44);
-              if (84 - (fF.cz + 44) > 0.5) boxOut(fAbs - 6, fAbs + 6, fF.cz + 44, 84);
-              const gapZ0 = fR.cz + 44, gapZ1 = fF.cz - 44;
-              if (gapZ1 - gapZ0 > 0.5) {
-                const oMin = Math.max(rAbs - 44, fAbs - 44), oMax = Math.min(rAbs + 44, fAbs + 44);
-                if (oMax - oMin >= 12) {
-                  const midLx = (oMin + oMax) * 0.5;
-                  boxOut(midLx - 6, midLx + 6, gapZ0, gapZ1);
-                }
-              }
+              const innerEdge = sx * f.cx - bayHalf;
+              const outerEdge = sx * f.cx + bayHalf;
+              if (innerEdge > 16.5) boxOut(16, innerEdge, f.cz - 6, f.cz + 6);
+              if (182 - outerEdge > 0.5) boxOut(outerEdge, 182, f.cz - 6, f.cz + 6);
+              if (f.cz - bayHalf > -105.5) boxOut(Math.max(18, Math.abs(f.cx) - 6), Math.max(30, Math.abs(f.cx) + 6), -106, f.cz - bayHalf);
+              if (84 - (f.cz + bayHalf) > 0.5) boxOut(Math.max(18, Math.abs(f.cx) - 6), Math.max(30, Math.abs(f.cx) + 6), f.cz + bayHalf, 84);
             }
 
             const openDovs = [-88, -7, 74];
@@ -3447,15 +3805,17 @@
           });
         }
 
-        // 6. 4x 80x80mm 12V Cooling Fans (Tilted with roof, IN vs OUT visual flip)
+        // 6. Cooling Fans (Multi-size 40/60/80mm, tilted with roof, IN vs OUT visual flip)
         const fThick = state.fanThickness;
-        const hp = FAN_PITCH * 0.5;
+        const bxFans = getBoxBounds();
         const lateralFactor = state.enclosureMode === 'sealed' ? 28 : 32;
         const liftDist = PLATE_THICK + ex * 44;
 
         for (let i = 0; i < state.fans.length; i++) {
           const f = state.fans[i];
-          const sx = f.side === 'left' ? -1 : 1;
+          const sp = getFanSpec(f.size);
+          const hp = sp.pitch * 0.5;
+          const sx = getFanExplodeSign(f, bxFans);
           const fx = f.cx + sx * ex * lateralFactor;
           const fz = f.cz;
           const roofY = gp.yRoofAt(f.cx, fz);
@@ -3479,11 +3839,11 @@
           const dirAccent = isOut ? '#f43f5e' : '#0ea5e9';
           const ptFan = (lx, ly, lz) => toSlopedWorld(ax, ay, az, lx, ly, lz, sinT, cosT, gp.basis);
 
-          // Fan square shroud with hollow Ø76 mm bore
+          // Fan square shroud with hollow bore
           pushTiltedFanPlateWithHole(faces, edges, {
             cx: ax, ay, cz: az, ly0: 0, ly1: fThick,
-            halfW: FAN_SIZE * 0.5, halfD: FAN_SIZE * 0.5,
-            holeR: FAN_BORE_R, segs: 32, sinT, cosT, basis: gp.basis,
+            halfW: sp.half, halfD: sp.half,
+            holeR: sp.boreR, segs: 32, sinT, cosT, basis: gp.basis,
             color: '#1e222a', stroke: dirAccent, boreColor: '#13161c'
           });
 
@@ -3493,7 +3853,7 @@
             const sOrg = ptFan(screws[s][0], fThick, screws[s][1]);
             pushTiltedCylinderY(faces, edges, {
               cx: sOrg[0], ay: sOrg[1], cz: sOrg[2],
-              ly0: 0, ly1: 2.2, r: 2.6, segs: 8, sinT, cosT, basis: gp.basis,
+              ly0: 0, ly1: 2.2, r: sp.screwR, segs: 8, sinT, cosT, basis: gp.basis,
               color: '#e2e8f0', stroke: null, bias: -0.8
             });
           }
@@ -3503,8 +3863,8 @@
           for (let st = 0; st < 4; st++) {
             const sa = (Math.PI * 0.5) * st + Math.PI * 0.25;
             edges.push({
-              a: ptFan(14 * Math.cos(sa), strutY, 14 * Math.sin(sa)),
-              b: ptFan(FAN_BORE_R * Math.cos(sa), strutY, FAN_BORE_R * Math.sin(sa)),
+              a: ptFan(sp.hubR * Math.cos(sa), strutY, sp.hubR * Math.sin(sa)),
+              b: ptFan(sp.boreR * Math.cos(sa), strutY, sp.boreR * Math.sin(sa)),
               color: isOut ? '#94a3b8' : '#334155',
               width: isOut ? 2.8 : 2.2,
               bias: -0.4
@@ -3514,16 +3874,16 @@
           // Central spinning hub
           const lyHub0 = 3, lyHub1 = fThick - 2;
           pushTiltedCylinderY(faces, edges, {
-            cx: ax, ay, cz: az, ly0: lyHub0, ly1: lyHub1, r: 14, segs: 12,
+            cx: ax, ay, cz: az, ly0: lyHub0, ly1: lyHub1, r: sp.hubR, segs: 12,
             sinT, cosT, basis: gp.basis, color: '#272c36', stroke: '#475569', bias: -0.2
           });
           // Colored center badge indicating Push (cyan) vs Pull (rose)
           pushTiltedDiscY(faces, {
-            cx: ax, ay, cz: az, ly: lyHub1 + 0.3, r: 9.5, segs: 12,
+            cx: ax, ay, cz: az, ly: lyHub1 + 0.3, r: Math.max(4, sp.hubR - 4.5), segs: 12,
             sinT, cosT, basis: gp.basis, color: dirAccent, bias: -0.7
           });
           pushTiltedDiscY(faces, {
-            cx: ax, ay, cz: az, ly: lyHub1 + 0.5, r: 4.5, segs: 10,
+            cx: ax, ay, cz: az, ly: lyHub1 + 0.5, r: Math.max(2, sp.hubR * 0.35), segs: 10,
             sinT, cosT, basis: gp.basis, color: '#f8fafc', bias: -0.9
           });
 
@@ -3531,7 +3891,7 @@
           const numBlades = 7;
           const bladeYLow = 3.5;
           const bladeYHigh = fThick - 3.0;
-          const rIn = 13.5, rOut = FAN_BORE_R - 2.0;
+          const rIn = Math.max(5, sp.hubR - 0.5), rOut = sp.boreR - 1.5;
           const bladeRgb = hexToRgb(isOut ? '#513c48' : '#3f4859');
           const sweep = isOut ? -0.42 : 0.42;
           const spinSign = isOut ? -1 : 1;
@@ -3553,8 +3913,8 @@
 
           // World-space AABB enclosing tilted fan
           const corners = [
-            ptFan(-40, 0, -40), ptFan(40, 0, -40), ptFan(40, 0, 40), ptFan(-40, 0, 40),
-            ptFan(-40, fThick, -40), ptFan(40, fThick, -40), ptFan(40, fThick, 40), ptFan(-40, fThick, 40)
+            ptFan(-sp.half, 0, -sp.half), ptFan(sp.half, 0, -sp.half), ptFan(sp.half, 0, sp.half), ptFan(-sp.half, 0, sp.half),
+            ptFan(-sp.half, fThick, -sp.half), ptFan(sp.half, fThick, -sp.half), ptFan(sp.half, fThick, sp.half), ptFan(-sp.half, fThick, sp.half)
           ];
           let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity, bz0 = Infinity, bz1 = -Infinity;
           for (let k = 0; k < corners.length; k++) {
@@ -3583,28 +3943,33 @@
 
         // 7. Dimension Callout Anchors
         const opt = evaluateOptimization();
-        const fRef = state.fans[1];
-        const fRefWx = fRef.cx + ex * lateralFactor;
-        const fRefRoofY = gp.yRoofAt(fRef.cx, fRef.cz);
-        const fRefTop = toSlopedWorld(fRefWx, fRefRoofY, fRef.cz, 0, liftDist + fThick, -hp, sinT, cosT, gp.basis);
         const ssdClrDetails = opt.ssdClearanceDetails || getSsdClearanceDetails();
         const ssdClear = ssdClrDetails.minClearance.toFixed(1);
         const ssdSpanX = ssdClrDetails.limitingX !== undefined ? ssdClrDetails.limitingX : ssdCx;
         const ssdSpanZ = ssdClrDetails.limitingZ;
         const bxLbl = getBoxBounds();
         const dovLblZs = getDovetailZs();
-        const midDovZ = dovLblZs[Math.floor(dovLblZs.length / 2)];
-        const dovCountLbl = state.enclosureMode === 'sealed' ? dovLblZs.length : 3;
 
         labels.push(
           { type: 'span', a: [-LAPTOP_W * 0.5, yLapBase, LAPTOP_D * 0.5 + 14], b: [LAPTOP_W * 0.5, yLapBase, LAPTOP_D * 0.5 + 14], text: '359.6 mm (Laptop)' },
           { type: 'span', a: [-LAPTOP_W * 0.5 - 14, yLapBase, -LAPTOP_D * 0.5], b: [-LAPTOP_W * 0.5 - 14, yLapBase, LAPTOP_D * 0.5], text: '266.4 mm' },
-          { type: 'pin',  pt: fRefTop, text: 'Ốc quạt: 71.5 × 71.5 mm (M4)' },
           { type: 'pin',  pt: [ssdCx, ySsdTop, ssdCz], text: 'ACASIS EC1401 (' + ssdDim.w + ' × ' + ssdDim.d + ' × 17 mm)' },
           { type: 'span', a: [ssdSpanX, ySsdTop, ssdSpanZ], b: [ssdSpanX, gp.yRoofAt(ssdSpanX, ssdSpanZ), ssdSpanZ], text: 'Hở min SSD: ' + ssdClear + ' mm' },
-          { type: 'pin',  pt: [bxLbl.seamX, gp.yRoofAt(bxLbl.seamX, midDovZ) + PLATE_THICK + 1, midDovZ], text: dovCountLbl + ' mộng đuôi én (X = ' + (bxLbl.seamX >= 0 ? '+' : '') + bxLbl.seamX + ' · 10×17 mm)' },
           { type: 'pin',  pt: [-184, yLapBase + 10, -66], text: 'Khe xả nóng thoáng 100%' }
         );
+        if (state.fans.length > 0) {
+          const fRef = state.fans[Math.min(1, state.fans.length - 1)];
+          const spRef = getFanSpec(fRef.size);
+          const fRefWx = fRef.cx + getFanExplodeSign(fRef, bxLbl) * ex * lateralFactor;
+          const fRefRoofY = gp.yRoofAt(fRef.cx, fRef.cz);
+          const fRefTop = toSlopedWorld(fRefWx, fRefRoofY, fRef.cz, 0, liftDist + fThick, -spRef.pitch * 0.5, sinT, cosT, gp.basis);
+          labels.push({ type: 'pin', pt: fRefTop, text: 'Ốc quạt ' + spRef.size + 'mm: ' + spRef.pitch + ' × ' + spRef.pitch + ' mm' });
+        }
+        if (dovLblZs.length > 0 || state.enclosureMode !== 'sealed') {
+          const midDovZ = state.enclosureMode === 'sealed' ? dovLblZs[Math.floor(dovLblZs.length / 2)] : -7;
+          const dovCountLbl = state.enclosureMode === 'sealed' ? dovLblZs.length : 3;
+          labels.push({ type: 'pin', pt: [bxLbl.seamX, gp.yRoofAt(bxLbl.seamX, midDovZ) + PLATE_THICK + 1, midDovZ], text: dovCountLbl + ' mộng đuôi én (X = ' + (bxLbl.seamX >= 0 ? '+' : '') + bxLbl.seamX + ' · 10×17 mm)' });
+        }
         if (state.enclosureMode === 'sealed' && state.divider) {
           labels.push({ type: 'pin', pt: [bxLbl.seamX, gp.yRoofAt(bxLbl.seamX, DIVIDER_Z), DIVIDER_Z], text: 'Vách ngăn 2 khoang' });
         }
@@ -3700,11 +4065,14 @@
         const lateralFactor = state.enclosureMode === 'sealed' ? 28 : 32;
         const liftDist = PLATE_THICK + ex * 44;
 
+        const bxAir = getBoxBounds();
         // 1. Per-fan IN (Cyan downward) vs OUT (Rose upward) streams
         const seeds = [[-16, -10], [16, -10], [-16, 12], [16, 12], [0, 0]];
         for (let i = 0; i < state.fans.length; i++) {
           const f = state.fans[i];
-          const sx = f.side === 'left' ? -1 : 1;
+          const sp = getFanSpec(f.size);
+          const seedScale = sp.half / 40;
+          const sx = getFanExplodeSign(f, bxAir);
           const fx = f.cx + sx * ex * lateralFactor;
           const fz = f.cz;
           const roofY = gp.yRoofAt(f.cx, fz);
@@ -3716,7 +4084,7 @@
           const floorY = (overSsd ? scene.ySsdTop : scene.yLapTop) + 2;
 
           for (let s = 0; s < seeds.length; s++) {
-            const ox = seeds[s][0], oz = seeds[s][1];
+            const ox = seeds[s][0] * seedScale, oz = seeds[s][1] * seedScale;
             const phase = (timeSec * 0.88 + i * 0.23 + s * 0.19) % 1;
             if (f.dir === 'in') {
               drawStreamArc(frame, (t) => {
@@ -3760,8 +4128,8 @@
         const opt = scene.opt;
         for (let sc = 0; sc < opt.shortCircuits.length; sc++) {
           const pair = opt.shortCircuits[sc];
-          const sx1 = pair.fromFan.side === 'left' ? -1 : 1;
-          const sx2 = pair.toFan.side === 'left' ? -1 : 1;
+          const sx1 = getFanExplodeSign(pair.fromFan, bxAir);
+          const sx2 = getFanExplodeSign(pair.toFan, bxAir);
           const ax = pair.fromFan.cx + sx1 * ex * lateralFactor;
           const az = pair.fromFan.cz;
           const bx = pair.toFan.cx + sx2 * ex * lateralFactor;
@@ -3791,8 +4159,8 @@
         // 3. Push-Pull Front SSD Tunnel Streamlines (Cyan -> Amber sweeping over SSD)
         for (let ptIdx = 0; ptIdx < opt.pushPullTunnels.length; ptIdx++) {
           const tun = opt.pushPullTunnels[ptIdx];
-          const sx1 = tun.fromFan.side === 'left' ? -1 : 1;
-          const sx2 = tun.toFan.side === 'left' ? -1 : 1;
+          const sx1 = getFanExplodeSign(tun.fromFan, bxAir);
+          const sx2 = getFanExplodeSign(tun.toFan, bxAir);
           const ax = tun.fromFan.cx + sx1 * ex * lateralFactor;
           const az = tun.fromFan.cz;
           const bx = tun.toFan.cx + sx2 * ex * lateralFactor;
@@ -4211,10 +4579,10 @@
       function getPartWorldOrigin(partId) {
         const lateralFactor = state.enclosureMode === 'sealed' ? 28 : 32;
         if (partId === 'ssd') return { x: state.ssd.x, z: state.ssd.z };
-        if (partId && partId.startsWith('fan')) {
-          const f = state.fans[Number(partId.slice(3))];
-          const sx = f.side === 'left' ? -1 : 1;
-          return { x: f.cx + sx * state.explode * lateralFactor, z: f.cz };
+        const fOrig = partId ? findFan(partId) : null;
+        if (fOrig) {
+          const sx = getFanExplodeSign(fOrig);
+          return { x: fOrig.cx + sx * state.explode * lateralFactor, z: fOrig.cz };
         }
         if (partId === 'pod') {
           const sx = state.pod.side === 'left' ? -1 : 1;
@@ -4323,9 +4691,9 @@
               } else {
                 let targetX = pt.x + grabOffsetX;
                 const targetZ = pt.z + grabOffsetZ;
-                if (dragPartInfo.id.startsWith('fan')) {
-                  const f = state.fans[Number(dragPartInfo.id.slice(3))];
-                  const sx = f.side === 'left' ? -1 : 1;
+                const fDrag = findFan(dragPartInfo.id);
+                if (fDrag) {
+                  const sx = getFanExplodeSign(fDrag);
                   const lateralFactor = state.enclosureMode === 'sealed' ? 28 : 32;
                   targetX -= sx * state.explode * lateralFactor;
                 } else if (dragPartInfo.id === 'box_left') {
@@ -4437,11 +4805,17 @@
       const valBoxSlopes = document.getElementById('valBoxSlopes');
       const btnResetBox = document.getElementById('btnResetBox');
 
-      const partChips = document.querySelectorAll('.part-chip');
-      const legChips = document.querySelectorAll('.leg-chip');
+      const valFanCount = document.getElementById('valFanCount');
+      const btnAddFan80 = document.getElementById('btnAddFan80');
+      const btnAddFan40 = document.getElementById('btnAddFan40');
+      const btnArrangeRow3 = document.getElementById('btnArrangeRow3');
+      const fanDirGrid = document.getElementById('fanDirGrid');
+      const partChipGrid = document.getElementById('partChipGrid');
+      const btnDeleteFan = document.getElementById('btnDeleteFan');
+      const fanSizeBtns = document.querySelectorAll('.fan-size-btn');
+
       const toolModeBtns = document.querySelectorAll('.tool-mode-btn');
       const enclosureBtns = document.querySelectorAll('.enclosure-btn');
-      const fanDirBtns = document.querySelectorAll('.fan-dir-btn');
 
       const cutoutsSection = document.getElementById('cutoutsSection');
       const valVentArea = document.getElementById('valVentArea');
@@ -4516,17 +4890,33 @@
       }
 
       function updateFanDirectionButtons() {
-        const shortNames = ['Q1 Sau T', 'Q2 Sau P', 'Q3 Trước T', 'Q4 Trước P'];
-        fanDirBtns.forEach((btn) => {
-          const idx = Number(btn.dataset.flipFan);
-          const f = state.fans[idx];
+        valFanCount.textContent = state.fans.length + ' quạt';
+        fanDirGrid.innerHTML = '';
+        if (state.fans.length === 0) {
+          const hint = document.createElement('p');
+          hint.className = 'col-span-2 text-xs text-[var(--muted-foreground)] py-2';
+          hint.textContent = 'Chưa có quạt nào trên mái — bấm "+ Quạt 8cm", "+ Quạt 4cm" hoặc "Xếp 3 ngang".';
+          fanDirGrid.appendChild(hint);
+          return;
+        }
+        for (let i = 0; i < state.fans.length; i++) {
+          const f = state.fans[i];
           const isIn = f.dir === 'in';
-          btn.className = 'fan-dir-btn min-h-[44px] px-2.5 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9] ' +
+          const szCm = ((f.size || 80) / 10) + 'cm';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.flipFan = f.id;
+          btn.className = 'fan-dir-btn min-h-[44px] px-2.5 rounded-lg border text-xs font-medium flex items-center justify-between gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9] ' +
             (isIn
               ? 'border-[#0ea5e9]/45 bg-[#0ea5e9]/12 text-[#0ea5e9] hover:bg-[#0ea5e9]/20'
               : 'border-rose-500/45 bg-rose-500/12 text-rose-500 hover:bg-rose-500/20');
-          btn.innerHTML = '<span>' + shortNames[idx] + '</span><span class="font-semibold">' + (isIn ? 'Thổi vào' : 'Hút ra') + '</span>';
-        });
+          btn.innerHTML = '<span class="truncate">' + f.label + ' <span class="opacity-75">(' + szCm + ')</span></span><span class="font-semibold shrink-0">' + (isIn ? 'Thổi vào' : 'Hút ra') + '</span>';
+          btn.addEventListener('click', () => {
+            flipFanDirection(f.id);
+            selectPart(f.id);
+          });
+          fanDirGrid.appendChild(btn);
+        }
       }
 
       function updateEnclosureAndSpecUI() {
@@ -4537,7 +4927,6 @@
             (active ? 'border-[#d97706] bg-[#d97706] text-white' : 'border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)]');
         });
         sealedControls.classList.toggle('hidden', !isSealed);
-        legChips.forEach((c) => c.classList.toggle('hidden', isSealed));
         if (isSealed && (state.selectedPart === 'legs_rear' || state.selectedPart === 'legs_front')) {
           state.selectedPart = 'ssd';
         } else if (!isSealed && state.selectedPart && state.selectedPart.startsWith('box_')) {
@@ -4637,14 +5026,33 @@
       }
 
       function updateInspectorUI() {
-        partChips.forEach((chip) => {
-          const active = chip.dataset.part === state.selectedPart;
-          chip.className = 'part-chip min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8] ' +
-            (chip.classList.contains('leg-chip') && state.enclosureMode === 'sealed' ? 'hidden ' : '') +
+        const chipDefs = [
+          { id: 'ssd', label: 'Box SSD' },
+          { id: 'pod', label: 'Điều tốc' }
+        ];
+        for (let i = 0; i < state.fans.length; i++) {
+          const f = state.fans[i];
+          chipDefs.push({ id: f.id, label: f.label + ' (' + ((f.size || 80) / 10) + 'cm)' });
+        }
+        if (state.enclosureMode !== 'sealed') {
+          chipDefs.push({ id: 'legs_rear', label: '2 Chân sau' });
+          chipDefs.push({ id: 'legs_front', label: '2 Chân trước' });
+        }
+        partChipGrid.innerHTML = '';
+        for (let i = 0; i < chipDefs.length; i++) {
+          const item = chipDefs[i];
+          const active = item.id === state.selectedPart;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.part = item.id;
+          btn.className = 'part-chip min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors text-left truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8] ' +
             (active
               ? 'border-[#0ea5e9] bg-[#0ea5e9]/15 text-[#0ea5e9]'
               : 'border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)]');
-        });
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => selectPart(item.id));
+          partChipGrid.appendChild(btn);
+        }
 
         const meta = getPartMeta(state.selectedPart);
         if (!meta) {
@@ -4698,7 +5106,8 @@
         }
 
         ssdActions.classList.toggle('hidden', state.selectedPart !== 'ssd');
-        const isFanSel = !!(state.selectedPart && state.selectedPart.startsWith('fan'));
+        const selFanObj = state.selectedPart ? findFan(state.selectedPart) : null;
+        const isFanSel = !!selFanObj;
         fanActions.classList.toggle('hidden', !isFanSel);
         podActions.classList.toggle('hidden', state.selectedPart !== 'pod');
 
@@ -4707,10 +5116,14 @@
             ? 'Xoay SSD 90° (Đang nằm dọc)'
             : 'Xoay SSD 90° (Đang nằm ngang)';
         } else if (isFanSel) {
-          const f = state.fans[Number(state.selectedPart.slice(3))];
-          btnInspectorFlipFan.textContent = f.dir === 'in'
-            ? 'Đang THỔI VÀO -> Bấm để lật HÚT RA'
-            : 'Đang HÚT RA -> Bấm để lật THỔI VÀO';
+          btnInspectorFlipFan.textContent = selFanObj.dir === 'in'
+            ? 'Đang THỔI -> Hút'
+            : 'Đang HÚT -> Thổi';
+          fanSizeBtns.forEach((b) => {
+            const active = Number(b.dataset.fanSize) === (selFanObj.size || 80);
+            b.className = 'fan-size-btn min-h-[44px] rounded-lg border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9] ' +
+              (active ? 'border-[#0ea5e9] bg-[#0ea5e9] text-white' : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)]');
+          });
         }
       }
 
@@ -4823,7 +5236,9 @@
             id: f.id,
             cx: Math.round(f.cx),
             cz: Math.round(f.cz),
-            dir: f.dir
+            size: f.size || 80,
+            dir: f.dir,
+            label: f.label
           })),
           pod: {
             side: state.pod.side,
@@ -4879,9 +5294,16 @@
         const slopeX = state.enclosureMode === 'sealed' ? Number(gp0.slopeX.toFixed(6)) : 0;
         const slopeY = state.enclosureMode === 'sealed' ? Number(gp0.slopeZ.toFixed(6)) : 0;
         const seamX = state.enclosureMode === 'sealed' ? bx.seamX : 0;
-        const fansList = state.fans
-          .map((f, idx) => '  [' + Math.round(f.cx) + ', ' + Math.round(f.cz) + ']' + (idx < state.fans.length - 1 ? ',' : '') + ' // ' + f.id + ': ' + f.dir)
-          .join('\n');
+        const fansList = state.fans.length > 0
+          ? state.fans
+            .map((f, idx) => {
+              const sp = getFanSpec(f.size);
+              const holeD = sp.size === 40 ? 3.4 : 4.4;
+              return '  [' + Math.round(f.cx) + ', ' + Math.round(f.cz) + ', ' + (sp.boreR * 2) + ', ' + sp.pitch + ', ' + holeD + ']' +
+                (idx < state.fans.length - 1 ? ',' : '') + ' // ' + f.id + ' (' + sp.size + 'mm): ' + f.dir;
+            })
+            .join('\n')
+          : '  // No fans placed';
         const cutoutsList = state.cutouts.length > 0
           ? state.cutouts
             .map((c, idx) => '  ["' + c.wall + '", ' + Math.round(c.pos) + ', ' + Math.round(c.width) + ', ' + Math.round(c.height) + ', ' + Math.round(c.elev) + ']' + (idx < state.cutouts.length - 1 ? ',' : '') + ' // ' + c.kind)
@@ -4937,7 +5359,7 @@
           'fan_pitch = ' + FAN_PITCH + ';',
           'm4_hole_d = 4.4;',
           '',
-          '// Fan centers [cx, cz] (cz maps to OpenSCAD Y)',
+          '// Fan parameters [cx, cz, bore_d, pitch, screw_hole_d] (cz maps to OpenSCAD Y)',
           'fans = [',
           fansList,
           '];',
@@ -4959,12 +5381,13 @@
           'module fan_cutouts_at_roof(use_slope) {',
           '  for (f = fans) {',
           '    fz = use_slope ? roof_z(f[0], f[1]) : canopy_h;',
+          '    f_bore = f[2]; f_pitch = f[3]; f_screw = f[4];',
           '    translate([f[0], f[1], fz])',
           '      rotate(use_slope ? [tilt_x_deg, tilt_y_deg, 0] : [0, 0, 0]) {',
-          '        cylinder(d = fan_bore_d, h = 44, center = true);',
+          '        cylinder(d = f_bore, h = 44, center = true);',
           '        for (sx = [-1, 1], sy = [-1, 1])',
-          '          translate([sx * fan_pitch / 2, sy * fan_pitch / 2, 0])',
-          '            cylinder(d = m4_hole_d, h = 44, center = true);',
+          '          translate([sx * f_pitch / 2, sy * f_pitch / 2, 0])',
+          '            cylinder(d = f_screw, h = 44, center = true);',
           '      }',
           '  }',
           '}',
@@ -5284,13 +5707,30 @@
           if (Number.isFinite(Number(data.ssd.z))) state.ssd.z = Number(data.ssd.z);
           if (typeof data.ssd.rotated === 'boolean') state.ssd.rotated = data.ssd.rotated;
         }
-        if (Array.isArray(data.fans) && data.fans.length === 4) {
-          for (let i = 0; i < 4; i++) {
+        if (Array.isArray(data.fans)) {
+          let maxFanNum = state.nextFanId - 1;
+          const nextFans = [];
+          const count = Math.min(12, data.fans.length);
+          for (let i = 0; i < count; i++) {
             const src = data.fans[i];
             if (!src || typeof src !== 'object') continue;
-            if (Number.isFinite(Number(src.cx))) state.fans[i].cx = Number(src.cx);
-            if (Number.isFinite(Number(src.cz))) state.fans[i].cz = Number(src.cz);
-            if (src.dir === 'in' || src.dir === 'out') state.fans[i].dir = src.dir;
+            const idStr = typeof src.id === 'string' && src.id ? src.id : ('fan' + i);
+            const mNum = idStr.match(/(\d+)$/);
+            if (mNum) maxFanNum = Math.max(maxFanNum, Number(mNum[1]));
+            const sizeNum = Number(src.size) === 40 ? 40 : (Number(src.size) === 60 ? 60 : 80);
+            nextFans.push({
+              id: idStr,
+              cx: Number.isFinite(Number(src.cx)) ? Math.round(Number(src.cx)) : 0,
+              cz: Number.isFinite(Number(src.cz)) ? Math.round(Number(src.cz)) : 0,
+              size: sizeNum,
+              dir: src.dir === 'out' ? 'out' : 'in',
+              label: typeof src.label === 'string' && src.label.trim() ? src.label.trim() : ('Quạt ' + (nextFans.length + 1))
+            });
+          }
+          state.fans = nextFans;
+          state.nextFanId = Math.max(4, maxFanNum + 1);
+          if (state.selectedPart && state.selectedPart.startsWith('fan') && !findFan(state.selectedPart)) {
+            state.selectedPart = state.fans.length > 0 ? state.fans[0].id : 'ssd';
           }
         }
         if (data.pod && typeof data.pod === 'object') {
@@ -5369,7 +5809,6 @@
         updateCutoutsUI();
         updateInspectorUI();
       }
-      partChips.forEach((chip) => chip.addEventListener('click', () => selectPart(chip.dataset.part)));
 
       document.getElementById('btnAddCableCutout').addEventListener('click', () => {
         const id = 'cut' + (state.nextCutoutId++);
@@ -5531,18 +5970,44 @@
         state.xrayShell = e.target.checked;
       });
 
-      function flipFanDirection(idx) {
-        state.fans[idx].dir = state.fans[idx].dir === 'in' ? 'out' : 'in';
+      function flipFanDirection(fanOrIdx) {
+        const f = typeof fanOrIdx === 'number' ? state.fans[fanOrIdx] : findFan(fanOrIdx);
+        if (!f) return;
+        f.dir = f.dir === 'in' ? 'out' : 'in';
         refreshAllUI();
       }
 
-      fanDirBtns.forEach((btn) => {
-        btn.addEventListener('click', () => flipFanDirection(Number(btn.dataset.flipFan)));
+      btnAddFan80.addEventListener('click', () => {
+        if (addFan(80)) refreshAllUI();
       });
+      btnAddFan40.addEventListener('click', () => {
+        if (addFan(40)) refreshAllUI();
+      });
+      btnArrangeRow3.addEventListener('click', () => {
+        arrangeRow3(false);
+        refreshAllUI();
+      });
+
       btnInspectorFlipFan.addEventListener('click', () => {
-        if (state.selectedPart && state.selectedPart.startsWith('fan')) {
-          flipFanDirection(Number(state.selectedPart.slice(3)));
+        if (state.selectedPart && findFan(state.selectedPart)) {
+          flipFanDirection(state.selectedPart);
         }
+      });
+      btnDeleteFan.addEventListener('click', () => {
+        if (state.selectedPart && deleteFan(state.selectedPart)) {
+          refreshAllUI();
+        }
+      });
+      fanSizeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const f = state.selectedPart ? findFan(state.selectedPart) : null;
+          if (!f) return;
+          const nextSize = Number(btn.dataset.fanSize);
+          f.size = nextSize === 40 ? 40 : (nextSize === 60 ? 60 : 80);
+          setFanPosition(f.id, f.cx, f.cz);
+          clampAllParts();
+          refreshAllUI();
+        });
       });
 
       document.querySelectorAll('.scenario-btn').forEach((btn) => {
@@ -5554,20 +6019,26 @@
             state.box = createDefaultBox();
             syncBoxFromTiltAndHeight(-10, 77);
             state.fans = createDefaultFans();
+            state.nextFanId = 4;
             state.ssd = { x: 0, z: -56, rotated: false };
-          } else if (sc === 'trap') {
+          } else if (sc === 'row3') {
             state.divider = false;
             state.box = createDefaultBox();
             syncBoxFromTiltAndHeight(-10, 77);
-            state.fans = createDefaultFans();
-            state.fans[2].dir = 'out';
-            state.fans[3].dir = 'out';
-            state.ssd = { x: 0, z: -56, rotated: false };
+            arrangeRow3(false);
+            state.ssd = { x: 0, z: 42, rotated: false };
+          } else if (sc === 'row3_40out') {
+            state.divider = false;
+            state.box = createDefaultBox();
+            syncBoxFromTiltAndHeight(-10, 77);
+            arrangeRow3(true);
+            state.ssd = { x: 0, z: 32, rotated: false };
           } else if (sc === 'dual') {
             state.divider = true;
             state.box = createDefaultBox();
             syncBoxFromTiltAndHeight(10, 77);
             state.fans = createDefaultFans();
+            state.nextFanId = 4;
             state.fans[3].dir = 'out';
             state.ssd = { x: 0, z: 42, rotated: false };
           }
@@ -5630,6 +6101,7 @@
       document.getElementById('btnResetParts').addEventListener('click', () => {
         state.ssd = { x: 0, z: -56, rotated: false };
         state.fans = createDefaultFans();
+        state.nextFanId = 4;
         if (state.enclosureMode === 'sealed' && state.divider) {
           state.ssd = { x: 0, z: 42, rotated: false };
           state.fans[3].dir = 'out';
