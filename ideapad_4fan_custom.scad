@@ -1,8 +1,8 @@
 // ============================================================================
 // Parametric 3D Printable Cooling Canopy — IdeaPad Gaming 3 15IAH7 (82S9)
-// Baked 1:1 from user's verified custom JSON configuration (1 unit = 1 mm)
+// Auto-generated 1:1 from live 3D viewer state (1 unit = 1 mm)
 // Coordinate mapping: X = width, Y = front(+) / rear(-), Z = height up
-// Split halves interlock at X = 0 via 3 vertical-slide dovetails + rear key
+// Split halves interlock at X = 0 via 2 vertical-slide dovetails + rear key & front key
 // ============================================================================
 
 part = "all"; // "all" | "left" | "right" | "divider" | "standoffs"
@@ -10,14 +10,22 @@ print_orientation = false; // Set true to flip "left"/"right" roof-down at Z = 0
 $fn = 64;
 
 enclosure_mode = "sealed"; // "sealed" | "open"
-box_half_w = 166;
-box_z0 = -108;
-box_z1 = 98;
+box_x0 = -165;
+box_x1 = 165;
+box_y0 = -92;
+box_y1 = 107;
+box_x_mid = (box_x0 + box_x1) / 2;
+box_y_mid = (box_y0 + box_y1) / 2;
+seam_x = 0;
 wall_t = 3.2;
 plate_t = 4;
-box_tilt = -10; // deg (negative = rear higher)
-mid_h = 48.2;
-canopy_h = 82;
+mid_h = 37.5;
+slope_x = 0; // dZ/dX (right - left) / width
+slope_y = -0.175879; // dZ/dY (front - rear) / depth
+roof_n_len = sqrt(1 + slope_x * slope_x + slope_y * slope_y);
+tilt_x_deg = atan2(slope_y, sqrt(1 + slope_x * slope_x));
+tilt_y_deg = -atan(slope_x);
+canopy_h = 71;
 bridge_half_w = 198;
 bridge_z0 = -112;
 bridge_z1 = 90;
@@ -32,38 +40,46 @@ dovetail_depth = 10;
 dovetail_neck = 11;
 dovetail_head = 17;
 dovetail_rib_h = 2;
-dovetail_ys = [-88, -7, 74];
+dovetail_ys = [-59, 71];
+rear_wall_key = true;
+front_wall_key = true;
 
 fan_bore_d = 76;
 fan_pitch = 71.5;
 m4_hole_d = 4.4;
 
-// Fan centers [cx, cz] (cz maps to OpenSCAD Y)
+// Fan parameters [cx, cz, bore_d, pitch, screw_hole_d] (cz maps to OpenSCAD Y)
 fans = [
-  [-72, -53], // fan0: in
-  [72, -53], // fan1: in
-  [-111, 46], // fan2: in
-  [111, 46] // fan3: in
+  [-102, -33, 76, 71.5, 4.4], // fan4 (80mm): in
+  [102, -33, 76, 71.5, 4.4], // fan6 (80mm): in
+  [-1, 4, 76, 71.5, 4.4] // fan7 (80mm): in
 ];
 
 // Wall cutouts [wall, pos, width, height, elev]
 cutouts = [
-  ["rear", 5, 71, 14, 0], // cable
-  ["front", 0, 24, 14, 7] // vent
+  ["front", 127, 57, 20, 0], // vent
+  ["rear", 6, 54, 14, 0] // vent
 ];
 
-function roof_z(y) = mid_h + y * tan(box_tilt);
+function roof_z(x, y) = mid_h + (x - box_x_mid) * slope_x + (y - box_y_mid) * slope_y;
+
+module roof_halfspace_below(z_at_mid) {
+  translate([box_x_mid, box_y_mid, z_at_mid])
+    rotate([tilt_x_deg, tilt_y_deg, 0])
+      translate([-(box_x1 - box_x0) - 60, -(box_y1 - box_y0) - 60, -400])
+        cube([(box_x1 - box_x0) * 2 + 120, (box_y1 - box_y0) * 2 + 120, 400]);
+}
 
 module fan_cutouts_at_roof(use_slope) {
   for (f = fans) {
-    fz = use_slope ? roof_z(f[1]) : canopy_h;
-    ang = use_slope ? box_tilt : 0;
+    fz = use_slope ? roof_z(f[0], f[1]) : canopy_h;
+    f_bore = f[2]; f_pitch = f[3]; f_screw = f[4];
     translate([f[0], f[1], fz])
-      rotate([ang, 0, 0]) {
-        cylinder(d = fan_bore_d, h = 40, center = true);
+      rotate(use_slope ? [tilt_x_deg, tilt_y_deg, 0] : [0, 0, 0]) {
+        cylinder(d = f_bore, h = 44, center = true);
         for (sx = [-1, 1], sy = [-1, 1])
-          translate([sx * fan_pitch / 2, sy * fan_pitch / 2, 0])
-            cylinder(d = m4_hole_d, h = 40, center = true);
+          translate([sx * f_pitch / 2, sy * f_pitch / 2, 0])
+            cylinder(d = f_screw, h = 44, center = true);
       }
   }
 }
@@ -71,45 +87,56 @@ module fan_cutouts_at_roof(use_slope) {
 module wall_cutouts() {
   for (c = cutouts) {
     w = c[0]; pos = c[1]; cw = c[2]; ch = c[3]; elev = c[4];
-    top_lim = (w == "rear" ? roof_z(box_z0) : (w == "front" ? roof_z(box_z1) : min(roof_z(pos - cw / 2), roof_z(pos + cw / 2)))) - 3;
+    top_lim = (w == "rear"
+      ? min(roof_z(pos - cw / 2, box_y0), roof_z(pos + cw / 2, box_y0))
+      : (w == "front"
+        ? min(roof_z(pos - cw / 2, box_y1), roof_z(pos + cw / 2, box_y1))
+        : (w == "left"
+          ? min(roof_z(box_x0, pos - cw / 2), roof_z(box_x0, pos + cw / 2))
+          : min(roof_z(box_x1, pos - cw / 2), roof_z(box_x1, pos + cw / 2))))) - 3;
     eff_top = min(elev + ch, top_lim);
     if (eff_top > elev + 0.5) {
       cut_z0 = (elev == 0) ? -2 : elev;
       cut_h = (elev == 0) ? (eff_top + 2) : (eff_top - elev);
       if (w == "rear")
-        translate([pos - cw / 2, box_z0 - 2, cut_z0]) cube([cw, wall_t + 12, cut_h]);
+        translate([pos - cw / 2, box_y0 - 2, cut_z0]) cube([cw, wall_t + 12, cut_h]);
       else if (w == "front")
-        translate([pos - cw / 2, box_z1 - wall_t - 4, cut_z0]) cube([cw, wall_t + 6, cut_h]);
+        translate([pos - cw / 2, box_y1 - wall_t - 4, cut_z0]) cube([cw, wall_t + 6, cut_h]);
       else if (w == "left")
-        translate([-box_half_w - 2, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);
+        translate([box_x0 - 2, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);
       else
-        translate([box_half_w - wall_t - 4, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);
+        translate([box_x1 - wall_t - 4, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);
     }
   }
 }
 
 module dovetail_spine_pads() {
   intersection() {
-    union() {
-      for (yc = dovetail_ys)
-        translate([0, 0, mid_h + 0.5])
-          rotate([box_tilt, 0, 0])
-            translate([-4, yc / cos(box_tilt) - (dovetail_head / 2 + 5) / cos(box_tilt), -dovetail_rib_h - 0.5])
-              cube([dovetail_depth + 10, (dovetail_head + 10) / cos(box_tilt), dovetail_rib_h + 1]);
+    difference() {
+      roof_halfspace_below(mid_h + 0.5 * roof_n_len);
+      roof_halfspace_below(mid_h - dovetail_rib_h * roof_n_len);
     }
-    translate([-box_half_w + 0.5, box_z0 + wall_t - 0.5, 1])
-      cube([(box_half_w - 0.5) * 2, (box_z1 - box_z0) - wall_t * 2 + 1, mid_h + 140]);
+    for (yc = dovetail_ys)
+      translate([seam_x - 4, yc - (dovetail_head / 2 + 5), 1])
+        cube([dovetail_depth + 10, dovetail_head + 10, mid_h + 220]);
+    translate([box_x0 + 0.5, box_y0 + wall_t - 0.5, 1])
+      cube([(box_x1 - box_x0) - 1.0, (box_y1 - box_y0) - wall_t * 2 + 1, mid_h + 220]);
   }
 }
 
 module rear_seam_boss() {
   intersection() {
-    translate([-2, box_z0 + wall_t - 0.5, 0])
-      cube([12, 8.5, mid_h + 140]);
-    translate([0, 0, mid_h + 0.5])
-      rotate([box_tilt, 0, 0])
-        translate([-box_half_w - 5, -220, -320])
-          cube([box_half_w * 2 + 10, 440, 320]);
+    translate([seam_x - 2, box_y0 + wall_t - 0.5, 0])
+      cube([12, 8.5, mid_h + 220]);
+    roof_halfspace_below(mid_h + 0.5 * roof_n_len);
+  }
+}
+
+module front_seam_boss() {
+  intersection() {
+    translate([seam_x - 2, box_y1 - wall_t - 8.0, 0])
+      cube([12, 8.5, mid_h + 220]);
+    roof_halfspace_below(mid_h + 0.5 * roof_n_len);
   }
 }
 
@@ -125,35 +152,26 @@ module sealed_box_solid() {
       difference() {
         union() {
           intersection() {
-            translate([-box_half_w, box_z0, 0])
-              cube([box_half_w * 2, box_z1 - box_z0, mid_h + 140]);
-            translate([0, 0, mid_h + plate_t / cos(box_tilt)])
-              rotate([box_tilt, 0, 0])
-                translate([-box_half_w - 5, -220, -320])
-                  cube([box_half_w * 2 + 10, 440, 320]);
+            translate([box_x0, box_y0, 0])
+              cube([box_x1 - box_x0, box_y1 - box_y0, mid_h + 220]);
+            roof_halfspace_below(mid_h + plate_t * roof_n_len);
           }
-          // 4 Flush Retention Clip Flanges at Base (Z = 0..4) + 45-deg print gussets (Z = 4..12)
-          for (sx = [-1, 1], cy = [-55, 45]) {
-            translate([sx < 0 ? (-box_half_w - 8) : box_half_w, cy - 8, 0])
-              cube([8, 16, 4]);
-            translate([sx < 0 ? -box_half_w : box_half_w, cy, 0])
-              rotate([90, 0, 0])
-                linear_extrude(height = 16, center = true)
-                  polygon(points = [[0, 4], [sx * 8, 4], [0, 12]]);
+          // 4 Flush Retention Clip Flanges at Base (Z = 0..4)
+          for (cy = [-55, 45]) {
+            translate([box_x0 - 8, cy - 8, 0]) cube([8, 16, 4]);
+            translate([box_x1, cy - 8, 0]) cube([8, 16, 4]);
           }
         }
         // Hollow inner plenum
         intersection() {
-          translate([-box_half_w + wall_t, box_z0 + wall_t, -2])
-            cube([(box_half_w - wall_t) * 2, (box_z1 - box_z0) - wall_t * 2, mid_h + 140]);
-          translate([0, 0, mid_h])
-            rotate([box_tilt, 0, 0])
-              translate([-box_half_w - 5, -220, -320])
-                cube([box_half_w * 2 + 10, 440, 320]);
+          translate([box_x0 + wall_t, box_y0 + wall_t, -2])
+            cube([(box_x1 - box_x0) - wall_t * 2, (box_y1 - box_y0) - wall_t * 2, mid_h + 220]);
+          roof_halfspace_below(mid_h);
         }
       }
       dovetail_spine_pads();
-      rear_seam_boss();
+      if (rear_wall_key) rear_seam_boss();
+      if (front_wall_key) front_seam_boss();
     }
     fan_cutouts_at_roof(true);
     wall_cutouts();
@@ -162,12 +180,9 @@ module sealed_box_solid() {
 
 module divider_plate() {
   intersection() {
-    translate([-box_half_w + wall_t - 0.5, divider_y - wall_t / 2, 0])
-      cube([(box_half_w - wall_t) * 2 + 1, wall_t, mid_h + 140]);
-    translate([0, 0, mid_h + 0.5])
-      rotate([box_tilt, 0, 0])
-        translate([-box_half_w - 5, -220, -320])
-          cube([box_half_w * 2 + 10, 440, 320]);
+    translate([box_x0 + wall_t - 0.5, divider_y - wall_t / 2, 0])
+      cube([(box_x1 - box_x0) - wall_t * 2 + 1, wall_t, mid_h + 220]);
+    roof_halfspace_below(mid_h + 0.5 * roof_n_len);
   }
 }
 
@@ -211,11 +226,13 @@ module dovetail_2d(yc, depth, neck, head) {
 module left_mask_2d(expand = 0) {
   offset(delta = expand) {
     union() {
-      translate([-500, -500]) square([500, 1000]);
+      translate([seam_x - 500, -500]) square([500, 1000]);
       for (yc = dovetail_ys)
-        dovetail_2d(yc, dovetail_depth, dovetail_neck, dovetail_head);
-      if (enclosure_mode == "sealed")
-        translate([-0.5, box_z0 + 1.4]) square([6.5, wall_t + 4.0]);
+        translate([seam_x, 0]) dovetail_2d(yc, dovetail_depth, dovetail_neck, dovetail_head);
+      if (enclosure_mode == "sealed" && rear_wall_key)
+        translate([seam_x - 0.5, box_y0 + 1.4]) square([6.5, wall_t + 4.0]);
+      if (enclosure_mode == "sealed" && front_wall_key)
+        translate([seam_x - 0.5, box_y1 - 1.4 - (wall_t + 4.0)]) square([6.5, wall_t + 4.0]);
     }
   }
 }
@@ -223,7 +240,7 @@ module left_mask_2d(expand = 0) {
 module left_half() {
   intersection() {
     assembly_body();
-    linear_extrude(height = 500, center = true)
+    linear_extrude(height = 600, center = true)
       left_mask_2d(0);
   }
 }
@@ -231,7 +248,7 @@ module left_half() {
 module right_half() {
   difference() {
     assembly_body();
-    linear_extrude(height = 500, center = true)
+    linear_extrude(height = 600, center = true)
       left_mask_2d(joint_tol);
   }
 }
@@ -239,9 +256,11 @@ module right_half() {
 module orient_for_print() {
   if (print_orientation) {
     if (enclosure_mode == "sealed")
-      rotate([180 - box_tilt, 0, 0])
-        translate([0, 0, -(mid_h + plate_t / cos(box_tilt))])
-          children();
+      rotate([180, 0, 0])
+        rotate([-tilt_x_deg, 0, 0])
+          rotate([0, -tilt_y_deg, 0])
+            translate([-box_x_mid, -box_y_mid, -(mid_h + plate_t * roof_n_len)])
+              children();
     else
       rotate([180, 0, 0])
         translate([0, 0, -(canopy_h + plate_t)])
@@ -263,3 +282,4 @@ if (part == "all") {
 } else if (part == "standoffs") {
   keyboard_standoffs();
 }
+

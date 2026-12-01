@@ -1038,6 +1038,31 @@
         ];
       }
 
+      function getWallSeamSegments(wall, minHeightMm = 8) {
+        if (state.enclosureMode !== 'sealed') return [];
+        const bx = getBoxBounds();
+        const gp0 = getRoofGeometryParams(0);
+        const seamZ = wall === 'rear' ? bx.z0 : bx.z1;
+        const hMax = Math.max(0, gp0.yRoofAt(bx.seamX, seamZ) - gp0.yGasketTop - 0.5);
+        const holes = [];
+        for (let i = 0; i < state.cutouts.length; i++) {
+          const c = state.cutouts[i];
+          if (c.wall !== wall) continue;
+          if (c.pos + c.width * 0.5 > bx.seamX - 2.5 && c.pos - c.width * 0.5 < bx.seamX + 10.5) {
+            holes.push([c.elev, c.elev + c.height]);
+          }
+        }
+        return subtractIntervals(0, hMax, holes).filter((s) => s[1] - s[0] >= minHeightMm);
+      }
+
+      function hasRearWallKey() {
+        return getWallSeamSegments('rear', 8).length > 0;
+      }
+
+      function hasFrontWallKey() {
+        return getWallSeamSegments('front', 8).length > 0;
+      }
+
       function addFan(size) {
         if (state.fans.length >= 12) return null;
         const s = Number(size) === 40 ? 40 : (Number(size) === 60 ? 60 : 80);
@@ -3392,7 +3417,8 @@
           });
 
           const yWallBot = gp.yGasketTop + ex * 14;
-          const ySeamRearTop = gp.yRoofAt(bx.seamX, bx.z0);
+          const rearKeySegs = getWallSeamSegments('rear', 8);
+          const frontKeySegs = getWallSeamSegments('front', 8);
 
           ['left', 'right'].forEach((side) => {
             const isLeft = side === 'left';
@@ -3529,22 +3555,51 @@
                 });
               }
             }
-            if (isLeft) {
-              pushSubdividedBox(faces, edges, {
-                x0: bx.seamX + xShift, x1: bx.seamX + xShift + 6,
-                y0: yWallBot + 1, y1: ySeamRearTop - 1,
-                z0: bx.z0 + 1.4, z1: bx.z0 + 7.2,
-                color: '#f59e0b', stroke: '#fde68a',
-                maxTile: 20, alpha: Math.min(0.92, shellAlpha + 0.2), bias: -0.3
-              });
-            } else {
-              pushSubdividedBox(faces, edges, {
-                x0: bx.seamX + xShift, x1: bx.seamX + xShift + 10,
-                y0: yWallBot + 1, y1: ySeamRearTop - 1,
-                z0: bx.z0 + 1.4, z1: bx.z0 + 8.0,
-                color: '#334155', stroke: '#38bdf8',
-                maxTile: 20, alpha: Math.min(0.72, shellAlpha + 0.15), bias: -0.28
-              });
+            for (let ki = 0; ki < rearKeySegs.length; ki++) {
+              const seg = rearKeySegs[ki];
+              const ky0 = yWallBot + seg[0] + 0.8;
+              const ky1 = yWallBot + seg[1] - 0.8;
+              if (ky1 - ky0 < 4) continue;
+              if (isLeft) {
+                pushSubdividedBox(faces, edges, {
+                  x0: bx.seamX + xShift, x1: bx.seamX + xShift + 6,
+                  y0: ky0, y1: ky1,
+                  z0: bx.z0 + 1.4, z1: bx.z0 + 7.2,
+                  color: '#f59e0b', stroke: '#fde68a',
+                  maxTile: 20, alpha: Math.min(0.92, shellAlpha + 0.2), bias: -0.3
+                });
+              } else {
+                pushSubdividedBox(faces, edges, {
+                  x0: bx.seamX + xShift, x1: bx.seamX + xShift + 10,
+                  y0: ky0, y1: ky1,
+                  z0: bx.z0 + 1.4, z1: bx.z0 + 8.0,
+                  color: '#334155', stroke: '#38bdf8',
+                  maxTile: 20, alpha: Math.min(0.72, shellAlpha + 0.15), bias: -0.28
+                });
+              }
+            }
+            for (let ki = 0; ki < frontKeySegs.length; ki++) {
+              const seg = frontKeySegs[ki];
+              const ky0 = yWallBot + seg[0] + 0.8;
+              const ky1 = yWallBot + seg[1] - 0.8;
+              if (ky1 - ky0 < 4) continue;
+              if (isLeft) {
+                pushSubdividedBox(faces, edges, {
+                  x0: bx.seamX + xShift, x1: bx.seamX + xShift + 6,
+                  y0: ky0, y1: ky1,
+                  z0: bx.z1 - 7.2, z1: bx.z1 - 1.4,
+                  color: '#f59e0b', stroke: '#fde68a',
+                  maxTile: 20, alpha: Math.min(0.92, shellAlpha + 0.2), bias: -0.3
+                });
+              } else {
+                pushSubdividedBox(faces, edges, {
+                  x0: bx.seamX + xShift, x1: bx.seamX + xShift + 10,
+                  y0: ky0, y1: ky1,
+                  z0: bx.z1 - 8.0, z1: bx.z1 - 1.4,
+                  color: '#334155', stroke: '#38bdf8',
+                  maxTile: 20, alpha: Math.min(0.72, shellAlpha + 0.15), bias: -0.28
+                });
+              }
             }
           });
 
@@ -4984,9 +5039,13 @@
           const maxHalfY = Math.round(Math.max(bx.d, bx.d * Math.cos(tiltZRad) + maxHCorner * Math.abs(Math.sin(tiltZRad))));
           const fitsBed = maxHalfW <= 220 && maxHalfY <= 220;
 
+          const keyNames = [];
+          if (hasRearWallKey()) keyNames.push('khóa sau');
+          if (hasFrontWallKey()) keyNames.push('khóa trước');
+          const keyLabel = keyNames.length > 0 ? (' + ' + keyNames.join(' & ')) : '';
           specFootprint.textContent = bx.w + ' × ' + bx.d + ' mm (Hộp kín)';
           specHalfSize.textContent = maxHalfW + ' × ' + maxHalfY + ' mm (' + (leftHalfW >= rightHalfW ? 'Trái + mộng' : 'Phải') + ')';
-          specJoint.textContent = dovZs.length + ' mộng mái (X=' + (bx.seamX >= 0 ? '+' : '') + bx.seamX + ') + khóa sau (' + JOINT_TOL + ' mm)';
+          specJoint.textContent = dovZs.length + ' mộng mái (X=' + (bx.seamX >= 0 ? '+' : '') + bx.seamX + ')' + keyLabel + ' (' + JOINT_TOL + ' mm)';
           specSideGap.textContent = 'Thoáng 100% (4 khe zin)';
           specBedBadge.textContent = fitsBed ? 'Vừa bàn 220×220' : 'Vượt bàn 220×220!';
           specBedBadge.className = fitsBed
@@ -5268,7 +5327,8 @@
             headMm: DOVETAIL_HEAD,
             ribThicknessMm: DOVETAIL_RIB_H,
             toleranceMm: JOINT_TOL,
-            rearWallKey: state.enclosureMode === 'sealed'
+            rearWallKey: hasRearWallKey(),
+            frontWallKey: hasFrontWallKey()
           },
           metrics: {
             totalScore: opt.totalScore,
@@ -5294,6 +5354,12 @@
         const slopeX = state.enclosureMode === 'sealed' ? Number(gp0.slopeX.toFixed(6)) : 0;
         const slopeY = state.enclosureMode === 'sealed' ? Number(gp0.slopeZ.toFixed(6)) : 0;
         const seamX = state.enclosureMode === 'sealed' ? bx.seamX : 0;
+        const rearWallKey = hasRearWallKey();
+        const frontWallKey = hasFrontWallKey();
+        const keyDescParts = [];
+        if (rearWallKey) keyDescParts.push('rear key');
+        if (frontWallKey) keyDescParts.push('front key');
+        const keyDesc = keyDescParts.length > 0 ? (' + ' + keyDescParts.join(' & ')) : '';
         const fansList = state.fans.length > 0
           ? state.fans
             .map((f, idx) => {
@@ -5315,7 +5381,7 @@
           '// Parametric 3D Printable Cooling Canopy — IdeaPad Gaming 3 15IAH7 (82S9)',
           '// Auto-generated 1:1 from live 3D viewer state (1 unit = 1 mm)',
           '// Coordinate mapping: X = width, Y = front(+) / rear(-), Z = height up',
-          '// Split halves interlock at X = ' + seamX + ' via ' + dovZs.length + ' vertical-slide dovetails + rear key',
+          '// Split halves interlock at X = ' + seamX + ' via ' + dovZs.length + ' vertical-slide dovetails' + keyDesc,
           '// ============================================================================',
           '',
           'part = "all"; // "all" | "left" | "right" | "divider" | "standoffs"',
@@ -5354,6 +5420,8 @@
           'dovetail_head = ' + DOVETAIL_HEAD + ';',
           'dovetail_rib_h = ' + DOVETAIL_RIB_H + ';',
           'dovetail_ys = [' + dovZs.join(', ') + '];',
+          'rear_wall_key = ' + (rearWallKey ? 'true' : 'false') + ';',
+          'front_wall_key = ' + (frontWallKey ? 'true' : 'false') + ';',
           '',
           'fan_bore_d = ' + (FAN_BORE_R * 2) + ';',
           'fan_pitch = ' + FAN_PITCH + ';',
@@ -5440,6 +5508,14 @@
           '  }',
           '}',
           '',
+          'module front_seam_boss() {',
+          '  intersection() {',
+          '    translate([seam_x - 2, box_y1 - wall_t - 8.0, 0])',
+          '      cube([12, 8.5, mid_h + 220]);',
+          '    roof_halfspace_below(mid_h + 0.5 * roof_n_len);',
+          '  }',
+          '}',
+          '',
           'module dovetail_spine_pads_flat() {',
           '  for (yc = dovetail_ys)',
           '    translate([-4, yc - (dovetail_head / 2 + 4), canopy_h - dovetail_rib_h])',
@@ -5470,7 +5546,8 @@
           '        }',
           '      }',
           '      dovetail_spine_pads();',
-          '      rear_seam_boss();',
+          '      if (rear_wall_key) rear_seam_boss();',
+          '      if (front_wall_key) front_seam_boss();',
           '    }',
           '    fan_cutouts_at_roof(true);',
           '    wall_cutouts();',
@@ -5528,8 +5605,10 @@
           '      translate([seam_x - 500, -500]) square([500, 1000]);',
           '      for (yc = dovetail_ys)',
           '        translate([seam_x, 0]) dovetail_2d(yc, dovetail_depth, dovetail_neck, dovetail_head);',
-          '      if (enclosure_mode == "sealed")',
+          '      if (enclosure_mode == "sealed" && rear_wall_key)',
           '        translate([seam_x - 0.5, box_y0 + 1.4]) square([6.5, wall_t + 4.0]);',
+          '      if (enclosure_mode == "sealed" && front_wall_key)',
+          '        translate([seam_x - 0.5, box_y1 - 1.4 - (wall_t + 4.0)]) square([6.5, wall_t + 4.0]);',
           '    }',
           '  }',
           '}',

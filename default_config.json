@@ -105,7 +105,8 @@
     "headMm": 17,
     "ribThicknessMm": 2,
     "toleranceMm": 0.25,
-    "rearWallKey": true
+    "rearWallKey": true,
+    "frontWallKey": false
   },
   "metrics": {
     "totalScore": 98,

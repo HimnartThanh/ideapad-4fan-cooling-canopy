@@ -3,46 +3,59 @@
   "laptop": "IdeaPad Gaming 3 15IAH7 (82S9)",
   "enclosureMode": "sealed",
   "boxTiltDeg": -10,
-  "canopyHeightMm": 82,
+  "canopyHeightMm": 71,
   "fanThicknessMm": 25,
   "divider": false,
   "standoffs": true,
   "openBottom": false,
-  "podEnabled": true,
+  "podEnabled": false,
+  "box": {
+    "x0": -165,
+    "x1": 165,
+    "z0": -92,
+    "z1": 107,
+    "hRear": 55,
+    "hFront": 20,
+    "hLeft": 38,
+    "hRight": 38,
+    "syncLR": true,
+    "syncFB": false,
+    "syncHeightLR": true
+  },
   "ssd": {
-    "x": 0,
-    "z": -56,
+    "x": 3,
+    "z": -35,
     "rotated": false
   },
   "fans": [
     {
-      "id": "fan0",
-      "cx": -72,
-      "cz": -53,
-      "dir": "in"
+      "id": "fan4",
+      "cx": -102,
+      "cz": -33,
+      "size": 80,
+      "dir": "in",
+      "label": "Quạt 1 (Hàng Trái)"
     },
     {
-      "id": "fan1",
-      "cx": 72,
-      "cz": -53,
-      "dir": "in"
+      "id": "fan6",
+      "cx": 102,
+      "cz": -33,
+      "size": 80,
+      "dir": "in",
+      "label": "Quạt 3 (Hàng Phải)"
     },
     {
-      "id": "fan2",
-      "cx": -111,
-      "cz": 46,
-      "dir": "in"
-    },
-    {
-      "id": "fan3",
-      "cx": 111,
-      "cz": 46,
-      "dir": "in"
+      "id": "fan7",
+      "cx": -1,
+      "cz": 4,
+      "size": 80,
+      "dir": "in",
+      "label": "Quạt 4 (8cm)"
     }
   ],
   "pod": {
-    "side": "right",
-    "z": 40
+    "side": "left",
+    "z": -62
   },
   "legsZ": {
     "rear": -100,
@@ -51,48 +64,49 @@
   "cutouts": [
     {
       "id": "cut1",
-      "wall": "rear",
-      "pos": 5,
-      "width": 71,
-      "height": 14,
+      "wall": "front",
+      "pos": 127,
+      "width": 57,
+      "height": 20,
       "elev": 0,
-      "kind": "cable",
-      "label": "Rãnh cáp USB-C SSD"
+      "kind": "vent",
+      "label": "Khe xả áp"
     },
     {
-      "id": "cut2",
-      "wall": "front",
-      "pos": 0,
-      "width": 24,
+      "id": "cut5",
+      "wall": "rear",
+      "pos": 6,
+      "width": 54,
       "height": 14,
-      "elev": 7,
+      "elev": 0,
       "kind": "vent",
-      "label": "Khe xả áp dư"
+      "label": "Khe xả áp #5"
     }
   ],
   "joint": {
     "type": "dovetail",
-    "count": 3,
+    "count": 2,
     "ys": [
-      -88,
-      -7,
-      74
+      -59,
+      71
     ],
+    "seamX": 0,
     "depthMm": 10,
     "neckMm": 11,
     "headMm": 17,
     "ribThicknessMm": 2,
     "toleranceMm": 0.25,
-    "rearWallKey": true
+    "rearWallKey": true,
+    "frontWallKey": true
   },
   "metrics": {
-    "totalScore": 98,
-    "cpuScore": 96,
+    "totalScore": 92,
+    "cpuScore": 88,
     "ssdScore": 100,
-    "airflowHealth": 100,
-    "effectiveVentAreaMm2": 336,
-    "ssdClearanceMm": 39.8,
-    "ssdCenterClearanceMm": 45.1,
+    "airflowHealth": 92,
+    "effectiveVentAreaMm2": 1725,
+    "ssdClearanceMm": 26.7,
+    "ssdCenterClearanceMm": 32,
     "ssdLimitingEdge": "mép trước"
   }
 }
