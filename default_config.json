@@ -3,12 +3,25 @@
   "laptop": "IdeaPad Gaming 3 15IAH7 (82S9)",
   "enclosureMode": "sealed",
   "boxTiltDeg": -10,
-  "canopyHeightMm": 76,
+  "canopyHeightMm": 77,
   "fanThicknessMm": 25,
   "divider": false,
   "standoffs": true,
   "openBottom": false,
   "podEnabled": true,
+  "box": {
+    "x0": -166,
+    "x1": 166,
+    "z0": -108,
+    "z1": 98,
+    "hRear": 61,
+    "hFront": 25,
+    "hLeft": 43,
+    "hRight": 43,
+    "syncLR": true,
+    "syncFB": false,
+    "syncHeightLR": true
+  },
   "ssd": {
     "x": 0,
     "z": -56,
@@ -67,7 +80,7 @@
       "height": 14,
       "elev": 7,
       "kind": "vent",
-      "label": "Khe xả áp dư"
+      "label": "Khe thoát gió trước"
     }
   ],
   "joint": {
@@ -75,9 +88,10 @@
     "count": 3,
     "ys": [
       -88,
-      -7,
-      74
+      -5,
+      78
     ],
+    "seamX": 0,
     "depthMm": 10,
     "neckMm": 11,
     "headMm": 17,
@@ -91,8 +105,8 @@
     "ssdScore": 100,
     "airflowHealth": 100,
     "effectiveVentAreaMm2": 1064,
-    "ssdClearanceMm": 33.8,
-    "ssdCenterClearanceMm": 39.1,
+    "ssdClearanceMm": 33.7,
+    "ssdCenterClearanceMm": 38.9,
     "ssdLimitingEdge": "mép trước"
   }
 }

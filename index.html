@@ -328,6 +328,104 @@
             <span class="text-xs">Vỏ hộp trong suốt (Soi luồng gió bên trong)</span>
             <input id="chkXray" type="checkbox" checked class="w-4 h-4 accent-[#0ea5e9] rounded cursor-pointer" />
           </label>
+
+          <!-- Box Size & Per-Side Height Controls (with Edge Sync) -->
+          <div id="boxDimSection" class="pt-2.5 border-t border-[var(--card-border)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Kích thước &amp; Cao 4 cạnh hộp
+              </span>
+              <span id="valBoxSizeSummary" class="text-xs font-mono tabular-nums font-semibold text-[#0ea5e9]">332 × 206 mm</span>
+            </div>
+
+            <!-- 3 Edge Synchronization Toggles -->
+            <div class="space-y-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5">
+              <label class="min-h-[44px] flex items-center justify-between gap-2 cursor-pointer select-none">
+                <span class="text-xs">Đồng bộ cạnh Trái–Phải (X)</span>
+                <input id="chkSyncLR" type="checkbox" checked class="w-4 h-4 accent-[#0ea5e9] rounded cursor-pointer" />
+              </label>
+              <label class="min-h-[44px] flex items-center justify-between gap-2 cursor-pointer select-none">
+                <span class="text-xs">Đồng bộ cạnh Trước–Sau (Z)</span>
+                <input id="chkSyncFB" type="checkbox" class="w-4 h-4 accent-[#0ea5e9] rounded cursor-pointer" />
+              </label>
+              <label class="min-h-[44px] flex items-center justify-between gap-2 cursor-pointer select-none">
+                <span class="text-xs">Đồng bộ chiều cao Trái–Phải</span>
+                <input id="chkSyncHeightLR" type="checkbox" checked class="w-4 h-4 accent-[#10b981] rounded cursor-pointer" />
+              </label>
+            </div>
+
+            <!-- 4 Horizontal Wall Edges -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="space-y-1">
+                <div class="flex justify-between gap-1">
+                  <label for="sliderBoxX0" class="text-[var(--muted-foreground)]">Mép Trái (X0)</label>
+                  <span id="valBoxX0" class="font-mono tabular-nums font-medium">-166</span>
+                </div>
+                <input id="sliderBoxX0" type="range" min="-190" max="-96" step="1" value="-166" class="w-full cad-slider" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between gap-1">
+                  <label for="sliderBoxX1" class="text-[var(--muted-foreground)]">Mép Phải (X1)</label>
+                  <span id="valBoxX1" class="font-mono tabular-nums font-medium">+166</span>
+                </div>
+                <input id="sliderBoxX1" type="range" min="96" max="190" step="1" value="166" class="w-full cad-slider" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between gap-1">
+                  <label for="sliderBoxZ0" class="text-[var(--muted-foreground)]">Mép Sau (Z0)</label>
+                  <span id="valBoxZ0" class="font-mono tabular-nums font-medium">-108</span>
+                </div>
+                <input id="sliderBoxZ0" type="range" min="-128" max="-76" step="1" value="-108" class="w-full cad-slider" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between gap-1">
+                  <label for="sliderBoxZ1" class="text-[var(--muted-foreground)]">Mép Trước (Z1)</label>
+                  <span id="valBoxZ1" class="font-mono tabular-nums font-medium">+98</span>
+                </div>
+                <input id="sliderBoxZ1" type="range" min="50" max="124" step="1" value="98" class="w-full cad-slider" />
+              </div>
+            </div>
+
+            <!-- 4 Per-Side Wall Heights -->
+            <div class="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-[var(--card-border)]">
+              <div class="space-y-1">
+                <div class="flex justify-between gap-1">
+                  <label for="sliderBoxHRear" class="text-[var(--muted-foreground)]">Cao Sau</label>
+                  <span id="valBoxHRear" class="font-mono tabular-nums font-medium text-emerald-500">61 mm</span>
+                </div>
+                <input id="sliderBoxHRear" type="range" min="20" max="96" step="1" value="61" class="w-full cad-slider" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between gap-1">
+                  <label for="sliderBoxHFront" class="text-[var(--muted-foreground)]">Cao Trước</label>
+                  <span id="valBoxHFront" class="font-mono tabular-nums font-medium text-emerald-500">25 mm</span>
+                </div>
+                <input id="sliderBoxHFront" type="range" min="20" max="96" step="1" value="25" class="w-full cad-slider" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between gap-1">
+                  <label for="sliderBoxHLeft" class="text-[var(--muted-foreground)]">Cao Trái</label>
+                  <span id="valBoxHLeft" class="font-mono tabular-nums font-medium text-emerald-500">43 mm</span>
+                </div>
+                <input id="sliderBoxHLeft" type="range" min="20" max="96" step="1" value="43" class="w-full cad-slider" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between gap-1">
+                  <label for="sliderBoxHRight" class="text-[var(--muted-foreground)]">Cao Phải</label>
+                  <span id="valBoxHRight" class="font-mono tabular-nums font-medium text-emerald-500">43 mm</span>
+                </div>
+                <input id="sliderBoxHRight" type="range" min="20" max="96" step="1" value="43" class="w-full cad-slider" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span id="valBoxSlopes" class="text-xs font-mono text-[var(--muted-foreground)] truncate">Sau–Trước: -9.9° · Trái–Phải: 0.0°</span>
+              <button id="btnResetBox" type="button"
+                class="min-h-[44px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]">
+                Đặt lại hộp
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- 1-Click Airflow Scenarios -->
@@ -377,7 +475,7 @@
           </button>
           <button id="btnAddVentCutout" type="button"
             class="min-h-[44px] px-2.5 rounded-lg border border-[#d97706]/45 bg-[#d97706]/12 hover:bg-[#d97706]/20 text-[#d97706] text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d97706]">
-            + Khe xả áp
+            + Khe thoát gió
           </button>
         </div>
 
@@ -655,7 +753,7 @@
           <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
             Thông số in 3D &amp; Lắp ráp
           </h2>
-          <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-xs font-medium">
+          <span id="specBedBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-xs font-medium">
             Vừa bàn 220×220
           </span>
         </div>
@@ -766,21 +864,36 @@
       const CANOPY_Z_MAX = 90;
       const PLATE_THICK = 4;
 
-      const BOX_HALF_W = 166;    // Sealed box: 332 x 206 mm (clears side & rear exhaust)
-      const BOX_Z0 = -108;
-      const BOX_Z1 = 98;
+      const BOX_DEFAULT_X0 = -166;
+      const BOX_DEFAULT_X1 = 166;
+      const BOX_DEFAULT_Z0 = -108;
+      const BOX_DEFAULT_Z1 = 98;
       const DIVIDER_Z = -11;
 
       const FAN_SIZE = 80;
       const FAN_BORE_R = 38;     // Diameter 76 mm
       const FAN_PITCH = 71.5;
 
-      const DOVETAIL_ZS = [-88, -7, 74];
       const DOVETAIL_DEPTH = 10;
       const DOVETAIL_NECK = 11;
       const DOVETAIL_HEAD = 17;
       const DOVETAIL_RIB_H = 2.0;
       const JOINT_TOL = 0.25;
+
+      function createDefaultBox() {
+        return {
+          x0: BOX_DEFAULT_X0,
+          x1: BOX_DEFAULT_X1,
+          z0: BOX_DEFAULT_Z0,
+          z1: BOX_DEFAULT_Z1,
+          hRear: 61,
+          hFront: 25,
+          sideTiltH: 0,
+          syncLR: true,
+          syncFB: false,
+          syncHeightLR: true
+        };
+      }
 
       function createDefaultFans() {
         return [
@@ -794,17 +907,18 @@
       function createDefaultCutouts() {
         return [
           { id: 'cut1', wall: 'rear',  pos: -17, width: 16, height: 14, elev: 0, kind: 'cable', label: 'Rãnh cáp USB-C SSD' },
-          { id: 'cut2', wall: 'front', pos: 0,   width: 76, height: 14, elev: 7, kind: 'vent',  label: 'Khe xả áp dư' }
+          { id: 'cut2', wall: 'front', pos: 0,   width: 76, height: 14, elev: 7, kind: 'vent',  label: 'Khe thoát gió trước' }
         ];
       }
 
       const state = {
         enclosureMode: 'sealed', // 'sealed' | 'open'
-        boxTilt: -10,            // degrees -16..+16 (negative = rear higher)
+        boxTilt: -10,            // derived / open-fallback angle
+        box: createDefaultBox(),
         divider: false,
         xrayShell: true,
         explode: 0,
-        canopyHeight: 76,
+        canopyHeight: 77,
         fanThickness: 25,
         ssd: { x: 0, z: -56, rotated: false },
         fans: createDefaultFans(),
@@ -825,6 +939,179 @@
         fanAngle: 0,
         preset: 'iso'
       };
+
+      function getBoxBounds() {
+        const b = state.box;
+        const w = Math.max(196, b.x1 - b.x0);
+        const d = Math.max(172, b.z1 - b.z0);
+        return {
+          x0: b.x0,
+          x1: b.x1,
+          z0: b.z0,
+          z1: b.z1,
+          w,
+          d,
+          xMid: (b.x0 + b.x1) * 0.5,
+          zMid: (b.z0 + b.z1) * 0.5,
+          seamX: Math.round((b.x0 + b.x1) * 0.5)
+        };
+      }
+
+      function getDovetailZs() {
+        const bx = getBoxBounds();
+        const a = Math.round(bx.z0 + 20);
+        const b = Math.round(bx.z1 - 20);
+        if (b - a < 90) {
+          return [Math.round(bx.z0 + (b - a) * 0.3), Math.round(bx.z1 - (b - a) * 0.3)];
+        }
+        return [a, Math.round((a + b) * 0.5), b];
+      }
+
+      function getBoxCornerHeights() {
+        const b = state.box;
+        const hMid = (b.hRear + b.hFront) * 0.5;
+        const sDelta = b.syncHeightLR ? 0 : b.sideTiltH;
+        return {
+          hMid,
+          sDelta,
+          hLeft: hMid - sDelta * 0.5,
+          hRight: hMid + sDelta * 0.5,
+          hRear: b.hRear,
+          hFront: b.hFront
+        };
+      }
+
+      function clampBoxState() {
+        const b = state.box;
+        b.x0 = Math.round(Math.max(-190, Math.min(-96, b.x0)));
+        b.x1 = Math.round(Math.max(96, Math.min(190, b.x1)));
+        if (b.x1 - b.x0 < 196) {
+          const midX = (b.x0 + b.x1) * 0.5;
+          b.x0 = Math.max(-190, Math.round(midX - 98));
+          b.x1 = Math.min(190, b.x0 + 196);
+          if (b.x1 > 190) { b.x1 = 190; b.x0 = -6; }
+        }
+        b.z0 = Math.round(Math.max(-128, Math.min(-76, b.z0)));
+        b.z1 = Math.round(Math.max(50, Math.min(124, b.z1)));
+        if (b.z1 - b.z0 < 172) {
+          b.z1 = Math.min(124, b.z0 + 172);
+          if (b.z1 - b.z0 < 172) b.z0 = Math.max(-128, b.z1 - 172);
+        }
+        b.hRear = Math.round(Math.max(20, Math.min(96, b.hRear)));
+        b.hFront = Math.round(Math.max(20, Math.min(96, b.hFront)));
+        b.sideTiltH = b.syncHeightLR ? 0 : Math.round(Math.max(-24, Math.min(24, b.sideTiltH)));
+
+        const minCorner = Math.min(b.hRear, b.hFront) - Math.abs(b.sideTiltH) * 0.5;
+        if (minCorner < 16) {
+          const need = Math.ceil(16 - minCorner);
+          b.hRear = Math.min(96, b.hRear + need);
+          b.hFront = Math.min(96, b.hFront + need);
+        }
+
+        const bx = getBoxBounds();
+        if (state.enclosureMode === 'sealed') {
+          const yGasketTop = (state.standoffs ? 8 : 0) + LAPTOP_H + 4;
+          const hMid = (b.hRear + b.hFront) * 0.5;
+          state.boxTilt = Math.max(-16, Math.min(16, Math.round((Math.atan((b.hFront - b.hRear) / bx.d) * 180) / Math.PI)));
+          state.canopyHeight = Math.max(62, Math.min(98, Math.round(yGasketTop + hMid)));
+        }
+        return b;
+      }
+
+      function setBoxEdge(edge, value) {
+        const b = state.box;
+        const v = Math.round(value);
+        if (edge === 'left') {
+          const clampedX0 = Math.max(-190, Math.min(-96, v));
+          if (b.syncLR) {
+            const half = Math.max(98, Math.min(190, Math.abs(clampedX0)));
+            b.x0 = -half;
+            b.x1 = half;
+          } else {
+            b.x0 = Math.min(clampedX0, b.x1 - 196);
+          }
+        } else if (edge === 'right') {
+          const clampedX1 = Math.max(96, Math.min(190, v));
+          if (b.syncLR) {
+            const half = Math.max(98, Math.min(190, Math.abs(clampedX1)));
+            b.x0 = -half;
+            b.x1 = half;
+          } else {
+            b.x1 = Math.max(clampedX1, b.x0 + 196);
+          }
+        } else if (edge === 'rear') {
+          const zMid = (b.z0 + b.z1) * 0.5;
+          const clampedZ0 = Math.max(-128, Math.min(-76, v));
+          if (b.syncFB) {
+            const halfD = Math.max(86, Math.min(128 + zMid, 124 - zMid, zMid - clampedZ0));
+            b.z0 = Math.round(zMid - halfD);
+            b.z1 = Math.round(zMid + halfD);
+          } else {
+            b.z0 = Math.min(clampedZ0, b.z1 - 172);
+          }
+        } else if (edge === 'front') {
+          const zMid = (b.z0 + b.z1) * 0.5;
+          const clampedZ1 = Math.max(50, Math.min(124, v));
+          if (b.syncFB) {
+            const halfD = Math.max(86, Math.min(128 + zMid, 124 - zMid, clampedZ1 - zMid));
+            b.z0 = Math.round(zMid - halfD);
+            b.z1 = Math.round(zMid + halfD);
+          } else {
+            b.z1 = Math.max(clampedZ1, b.z0 + 172);
+          }
+        }
+        clampBoxState();
+        clampAllParts();
+      }
+
+      function setSideHeight(side, value) {
+        const b = state.box;
+        const v = Math.round(Math.max(20, Math.min(96, value)));
+        if (side === 'rear') {
+          b.hRear = v;
+        } else if (side === 'front') {
+          b.hFront = v;
+        } else {
+          const ch = getBoxCornerHeights();
+          if (b.syncHeightLR) {
+            const delta = v - ch.hMid;
+            const shift = Math.round(Math.max(20 - Math.min(b.hRear, b.hFront), Math.min(96 - Math.max(b.hRear, b.hFront), delta)));
+            b.hRear += shift;
+            b.hFront += shift;
+            b.sideTiltH = 0;
+          } else if (side === 'left') {
+            const newMid = (v + ch.hRight) * 0.5;
+            const deltaMid = newMid - ch.hMid;
+            b.hRear = Math.round(b.hRear + deltaMid);
+            b.hFront = Math.round(b.hFront + deltaMid);
+            b.sideTiltH = Math.round(Math.max(-24, Math.min(24, ch.hRight - v)));
+          } else {
+            const newMid = (ch.hLeft + v) * 0.5;
+            const deltaMid = newMid - ch.hMid;
+            b.hRear = Math.round(b.hRear + deltaMid);
+            b.hFront = Math.round(b.hFront + deltaMid);
+            b.sideTiltH = Math.round(Math.max(-24, Math.min(24, v - ch.hLeft)));
+          }
+        }
+        clampBoxState();
+      }
+
+      function syncBoxFromTiltAndHeight(newTiltDeg, newCanopyH) {
+        const bx = getBoxBounds();
+        const b = state.box;
+        const yGasketTop = (state.standoffs ? 8 : 0) + LAPTOP_H + 4;
+        const curMid = (b.hRear + b.hFront) * 0.5;
+        const targetMid = newCanopyH !== undefined
+          ? Math.max(20, newCanopyH - yGasketTop)
+          : curMid;
+        const tiltDeg = newTiltDeg !== undefined
+          ? newTiltDeg
+          : Math.round((Math.atan((b.hFront - b.hRear) / bx.d) * 180) / Math.PI);
+        const halfDrop = 0.5 * bx.d * Math.tan((tiltDeg * Math.PI) / 180);
+        b.hRear = Math.round(targetMid - halfDrop);
+        b.hFront = Math.round(targetMid + halfDrop);
+        clampBoxState();
+      }
 
       // Camera orbit state
       const cam = {
@@ -957,7 +1244,28 @@
         return 'rgb(' + r + ',' + g + ',' + b + ')';
       }
 
-      function toSlopedWorld(fx, fy, fz, lx, ly, lz, sinT, cosT) {
+      function makeRoofBasis(slopeX, slopeZ) {
+        const nLen = Math.hypot(slopeX, 1, slopeZ) || 1;
+        const nUp = [-slopeX / nLen, 1 / nLen, -slopeZ / nLen];
+        const xLen = Math.hypot(1, slopeX) || 1;
+        const uX = [1 / xLen, slopeX / xLen, 0];
+        const uZ = [
+          uX[1] * nUp[2] - uX[2] * nUp[1],
+          uX[2] * nUp[0] - uX[0] * nUp[2],
+          uX[0] * nUp[1] - uX[1] * nUp[0]
+        ];
+        return { uX, nUp, uZ, slopeX, slopeZ };
+      }
+
+      function toSlopedWorld(fx, fy, fz, lx, ly, lz, sinT, cosT, basis) {
+        if (basis) {
+          const ux = basis.uX, nu = basis.nUp, uz = basis.uZ;
+          return [
+            fx + lx * ux[0] + ly * nu[0] + lz * uz[0],
+            fy + lx * ux[1] + ly * nu[1] + lz * uz[1],
+            fz + lx * ux[2] + ly * nu[2] + lz * uz[2]
+          ];
+        }
         return [
           fx + lx,
           fy + ly * cosT + lz * sinT,
@@ -965,7 +1273,15 @@
         ];
       }
 
-      function rotNormalX(n, sinT, cosT) {
+      function rotNormalX(n, sinT, cosT, basis) {
+        if (basis) {
+          const ux = basis.uX, nu = basis.nUp, uz = basis.uZ;
+          return [
+            n[0] * ux[0] + n[1] * nu[0] + n[2] * uz[0],
+            n[0] * ux[1] + n[1] * nu[1] + n[2] * uz[1],
+            n[0] * ux[2] + n[1] * nu[2] + n[2] * uz[2]
+          ];
+        }
         return [
           n[0],
           n[1] * cosT + n[2] * sinT,
@@ -979,29 +1295,45 @@
         const yLapTop = yLapBase + LAPTOP_H;
         if (state.enclosureMode === 'open') {
           const yCanopy = state.canopyHeight + ex * 22;
+          const basis = makeRoofBasis(0, 0);
           return {
             yStandOffset, yLapBase, yLapTop,
             tiltRad: 0, sinT: 0, cosT: 1,
+            slopeX: 0, slopeZ: 0,
+            xMid: 0, zMid: 0,
+            basis,
             yBaseAtZ0: yCanopy,
+            yRoofMid: yCanopy,
             zRef: 0,
             yRoofAt: () => yCanopy
           };
         }
-        const tiltRad = (state.boxTilt * Math.PI) / 180;
+        const bx = getBoxBounds();
+        const ch = getBoxCornerHeights();
+        const slopeZ = (state.box.hFront - state.box.hRear) / bx.d;
+        const slopeX = ch.sDelta / bx.w;
+        const tiltRad = Math.atan(slopeZ);
         const sinT = Math.sin(tiltRad);
         const cosT = Math.cos(tiltRad);
-        const tanT = Math.tan(tiltRad);
+        const tanT = slopeZ;
+        const basis = makeRoofBasis(slopeX, slopeZ);
         const yGasketTop = yLapTop + 4 + ex * 8;
-        const minMidAboveGasket = 16 + Math.max(Math.abs(BOX_Z0), Math.abs(BOX_Z1)) * Math.abs(tanT);
-        const desiredMidAboveGasket = state.canopyHeight - (yStandOffset + LAPTOP_H + 4);
-        const midH = Math.max(minMidAboveGasket, desiredMidAboveGasket);
-        const yBaseAtZ0 = yGasketTop + midH + ex * 14;
+        const yRoofMid = yGasketTop + ch.hMid + ex * 14;
+        const yRoofAt = (a, b) => {
+          const x = b === undefined ? bx.xMid : a;
+          const z = b === undefined ? a : b;
+          return yRoofMid + (x - bx.xMid) * slopeX + (z - bx.zMid) * slopeZ;
+        };
         return {
           yStandOffset, yLapBase, yLapTop, yGasketTop,
           tiltRad, sinT, cosT, tanT,
-          yBaseAtZ0,
-          zRef: 0,
-          yRoofAt: (z) => yBaseAtZ0 + z * tanT
+          slopeX, slopeZ,
+          xMid: bx.xMid, zMid: bx.zMid,
+          basis,
+          yBaseAtZ0: yRoofMid - bx.zMid * slopeZ,
+          yRoofMid,
+          zRef: bx.zMid,
+          yRoofAt
         };
       }
 
@@ -1065,6 +1397,24 @@
         if (Math.abs(denom) < 0.04) return null;
         const num = (ray.origin[1] - yBaseAtZ0) * cosT - (ray.origin[2] - z0) * sinT;
         const t = -num / denom;
+        if (t <= 0 || t > 3000) return null;
+        return {
+          x: ray.origin[0] + ray.dir[0] * t,
+          z: ray.origin[2] + ray.dir[2] * t,
+          t
+        };
+      }
+
+      function intersectRoofPlane(ray, hit) {
+        const n = hit.basis.nUp;
+        const p0 = hit.planeOrigin;
+        const denom = ray.dir[0] * n[0] + ray.dir[1] * n[1] + ray.dir[2] * n[2];
+        if (Math.abs(denom) < 0.04) return null;
+        const num =
+          (p0[0] - ray.origin[0]) * n[0] +
+          (p0[1] - ray.origin[1]) * n[1] +
+          (p0[2] - ray.origin[2]) * n[2];
+        const t = num / denom;
         if (t <= 0 || t > 3000) return null;
         return {
           x: ray.origin[0] + ray.dir[0] * t,
@@ -1140,32 +1490,68 @@
             centerClearance: clr,
             rearClearance: clr,
             frontClearance: clr,
+            limitingX: state.ssd.x,
             limitingZ: state.ssd.z,
             limitingEdge: 'phẳng'
           };
         }
         const gp = getRoofGeometryParams(0);
         const ssdDim = getSsdDimensions();
+        const xLeft = state.ssd.x - ssdDim.w * 0.5;
+        const xRight = state.ssd.x + ssdDim.w * 0.5;
         const zRear = state.ssd.z - ssdDim.d * 0.5;
         const zFront = state.ssd.z + ssdDim.d * 0.5;
-        const centerClearance = gp.yRoofAt(state.ssd.z) - ssdTop;
-        const rearClearance = gp.yRoofAt(zRear) - ssdTop;
-        const frontClearance = gp.yRoofAt(zFront) - ssdTop;
-        const minClearance = Math.min(rearClearance, frontClearance);
+        const centerClearance = gp.yRoofAt(state.ssd.x, state.ssd.z) - ssdTop;
+        const rearLeft = gp.yRoofAt(xLeft, zRear) - ssdTop;
+        const rearRight = gp.yRoofAt(xRight, zRear) - ssdTop;
+        const frontLeft = gp.yRoofAt(xLeft, zFront) - ssdTop;
+        const frontRight = gp.yRoofAt(xRight, zFront) - ssdTop;
+        const rearClearance = Math.min(rearLeft, rearRight);
+        const frontClearance = Math.min(frontLeft, frontRight);
+        const leftClearance = Math.min(rearLeft, frontLeft);
+        const rightClearance = Math.min(rearRight, frontRight);
+        const minClearance = Math.min(rearLeft, rearRight, frontLeft, frontRight);
+
+        let limitingX = state.ssd.x;
         let limitingZ = state.ssd.z;
         let limitingEdge = 'phẳng';
-        if (frontClearance < rearClearance - 0.05) {
-          limitingZ = zFront;
-          limitingEdge = 'mép trước';
-        } else if (rearClearance < frontClearance - 0.05) {
-          limitingZ = zRear;
-          limitingEdge = 'mép sau';
+        const eps = 0.05;
+        if (Math.abs(gp.slopeX) <= 0.002) {
+          if (frontClearance < rearClearance - eps) {
+            limitingZ = zFront;
+            limitingEdge = 'mép trước';
+          } else if (rearClearance < frontClearance - eps) {
+            limitingZ = zRear;
+            limitingEdge = 'mép sau';
+          }
+        } else if (Math.abs(gp.slopeZ) <= 0.002) {
+          if (leftClearance < rightClearance - eps) {
+            limitingX = xLeft;
+            limitingEdge = 'mép trái';
+          } else if (rightClearance < leftClearance - eps) {
+            limitingX = xRight;
+            limitingEdge = 'mép phải';
+          }
+        } else {
+          const corners = [
+            { val: rearLeft,   x: xLeft,  z: zRear,  label: 'góc sau-trái' },
+            { val: rearRight,  x: xRight, z: zRear,  label: 'góc sau-phải' },
+            { val: frontLeft,  x: xLeft,  z: zFront, label: 'góc trước-trái' },
+            { val: frontRight, x: xRight, z: zFront, label: 'góc trước-phải' }
+          ];
+          corners.sort((a, b) => a.val - b.val);
+          if (corners[3].val - corners[0].val > eps) {
+            limitingX = corners[0].x;
+            limitingZ = corners[0].z;
+            limitingEdge = corners[0].label;
+          }
         }
         return {
           minClearance,
           centerClearance,
           rearClearance,
           frontClearance,
+          limitingX,
           limitingZ,
           limitingEdge
         };
@@ -1218,9 +1604,12 @@
             const dx = xB - xA;
             if (dx <= 1e-6) continue;
             const xM = (xA + xB) * 0.5;
+            const bxArea = getBoxBounds();
             const wallTopRel = (wall === 'rear'
-              ? gp.yRoofAt(BOX_Z0)
-              : (wall === 'front' ? gp.yRoofAt(BOX_Z1) : gp.yRoofAt(xM))) - gp.yGasketTop - 3;
+              ? gp.yRoofAt(xM, bxArea.z0)
+              : (wall === 'front'
+                ? gp.yRoofAt(xM, bxArea.z1)
+                : (wall === 'left' ? gp.yRoofAt(bxArea.x0, xM) : gp.yRoofAt(bxArea.x1, xM)))) - gp.yGasketTop - 3;
 
             const yIntervals = [];
             for (let j = 0; j < rects.length; j++) {
@@ -1479,8 +1868,23 @@
         if (ssdClearance < 8) {
           notes.push({
             level: 'warn',
-            text: 'Khoảng hở mép gần mái nhất của SSD chỉ còn ' + ssdClearance.toFixed(1) + ' mm (' + clrDetails.limitingEdge + ') — hơi sát trần hộp, nên nâng chiều cao hoặc chỉnh độ nghiêng.'
+            text: 'Khoảng hở vị trí gần mái nhất của SSD chỉ còn ' + ssdClearance.toFixed(1) + ' mm (' + clrDetails.limitingEdge + ') — hơi sát trần hộp, nên nâng chiều cao hoặc chỉnh độ nghiêng.'
           });
+        }
+        if (isSealed) {
+          const bxOpt = getBoxBounds();
+          if (bxOpt.x0 < -172 || bxOpt.x1 > 172) {
+            notes.push({
+              level: 'warn',
+              text: 'Chiều ngang hộp (' + bxOpt.x0 + '…' + (bxOpt.x1 >= 0 ? '+' : '') + bxOpt.x1 + ' mm) đang vượt bề ngang thân máy (±172 mm) — kiểm tra khoảng trống 2 bên.'
+            });
+          }
+          if (bxOpt.z0 < -120) {
+            notes.push({
+              level: 'warn',
+              text: 'Mép sau hộp (' + bxOpt.z0 + ' mm) kéo sát cụm khe tản nhiệt/cổng sau laptop — kiểm tra không chạm bản lề.'
+            });
+          }
         }
         if (rearShortCircuitRatio === 0 && intakeFightCount === 0 && !dividerHit) {
           if (baseCov < 0.65) {
@@ -1564,14 +1968,22 @@
 
       function getSsdBounds() {
         const dim = getSsdDimensions();
-        const maxHalfW = state.enclosureMode === 'sealed' ? BOX_HALF_W - 6 : LAPTOP_W * 0.5 - 4;
-        const minZBound = state.enclosureMode === 'sealed' ? BOX_Z0 + 6 : -LAPTOP_D * 0.5 + 4;
-        const maxZBound = state.enclosureMode === 'sealed' ? BOX_Z1 - 6 : LAPTOP_D * 0.5 - 4;
+        const bx = getBoxBounds();
+        if (state.enclosureMode === 'sealed') {
+          return {
+            minX: Math.ceil(bx.x0 + 6 + dim.w * 0.5),
+            maxX: Math.floor(bx.x1 - 6 - dim.w * 0.5),
+            minZ: Math.ceil(bx.z0 + 6 + dim.d * 0.5),
+            maxZ: Math.floor(bx.z1 - 6 - dim.d * 0.5)
+          };
+        }
+        const halfW = LAPTOP_W * 0.5 - 4;
+        const halfD = LAPTOP_D * 0.5 - 4;
         return {
-          minX: -Math.floor(maxHalfW - dim.w * 0.5),
-          maxX:  Math.floor(maxHalfW - dim.w * 0.5),
-          minZ:  Math.ceil(minZBound + dim.d * 0.5),
-          maxZ:  Math.floor(maxZBound - dim.d * 0.5)
+          minX: -Math.floor(halfW - dim.w * 0.5),
+          maxX:  Math.floor(halfW - dim.w * 0.5),
+          minZ:  Math.ceil(-halfD + dim.d * 0.5),
+          maxZ:  Math.floor(halfD - dim.d * 0.5)
         };
       }
 
@@ -1586,11 +1998,12 @@
         const sib = state.fans[(idx + 2) % 4];
         const isRear = idx === 0 || idx === 1;
         if (state.enclosureMode === 'sealed') {
+          const bx = getBoxBounds();
           return {
-            minX: f.side === 'left' ? -120 : 46,
-            maxX: f.side === 'left' ? -46 : 120,
-            minZ: isRear ? -62 : Math.max(-62, sib.cz + 86),
-            maxZ: isRear ? Math.min(48, sib.cz - 86) : 48
+            minX: f.side === 'left' ? bx.x0 + 44 : bx.seamX + 44,
+            maxX: f.side === 'left' ? bx.seamX - 44 : bx.x1 - 44,
+            minZ: isRear ? bx.z0 + 44 : Math.max(bx.z0 + 128, sib.cz + 84),
+            maxZ: isRear ? Math.min(bx.z1 - 128, sib.cz - 84) : bx.z1 - 44
           };
         }
         return {
@@ -1607,18 +2020,30 @@
         f.cx = Math.round(Math.max(b.minX, Math.min(b.maxX, newCx)));
         f.cz = Math.round(Math.max(b.minZ, Math.min(b.maxZ, newCz)));
         if (state.mirrorFans) {
-          const opp = state.fans[idx ^ 1];
-          opp.cx = -f.cx;
-          opp.cz = f.cz;
+          const bx = getBoxBounds();
+          const oppIdx = idx ^ 1;
+          const opp = state.fans[oppIdx];
+          const ob = getFanBounds(oppIdx);
+          const mirrorCx = state.enclosureMode === 'sealed' ? (bx.xMid * 2 - f.cx) : -f.cx;
+          opp.cx = Math.round(Math.max(ob.minX, Math.min(ob.maxX, mirrorCx)));
+          opp.cz = Math.round(Math.max(ob.minZ, Math.min(ob.maxZ, f.cz)));
         }
       }
 
       function clampAllParts() {
+        if (state.enclosureMode === 'sealed') {
+          clampBoxState();
+        }
         setSsdPosition(state.ssd.x, state.ssd.z);
         for (let i = 0; i < 4; i++) {
           const b = getFanBounds(i);
           state.fans[i].cx = Math.round(Math.max(b.minX, Math.min(b.maxX, state.fans[i].cx)));
           state.fans[i].cz = Math.round(Math.max(b.minZ, Math.min(b.maxZ, state.fans[i].cz)));
+        }
+        const bx = getBoxBounds();
+        state.pod.z = Math.round(Math.max(bx.z0 + 26, Math.min(bx.z1 - 26, state.pod.z)));
+        for (let i = 0; i < state.cutouts.length; i++) {
+          clampCutout(state.cutouts[i]);
         }
       }
 
@@ -1635,17 +2060,25 @@
         } else if (partId && partId.startsWith('fan')) {
           setFanPosition(Number(partId.slice(3)), nx, nz);
         } else if (partId === 'pod') {
-          const minZ = state.enclosureMode === 'sealed' ? -78 : -86;
-          const maxZ = state.enclosureMode === 'sealed' ? 68 : 64;
+          const bx = getBoxBounds();
+          const minZ = state.enclosureMode === 'sealed' ? bx.z0 + 26 : -86;
+          const maxZ = state.enclosureMode === 'sealed' ? bx.z1 - 26 : 64;
           state.pod.z = Math.round(Math.max(minZ, Math.min(maxZ, nz)));
-          if (nx < -110) state.pod.side = 'left';
-          else if (nx > 110) state.pod.side = 'right';
+          const leftThresh = state.enclosureMode === 'sealed' ? bx.x0 + 50 : -110;
+          const rightThresh = state.enclosureMode === 'sealed' ? bx.x1 - 50 : 110;
+          if (nx < leftThresh) state.pod.side = 'left';
+          else if (nx > rightThresh) state.pod.side = 'right';
         } else if (partId === 'legs_rear') {
           const b = getLegsBounds('legs_rear');
           state.legsZ.rear = Math.round(Math.max(b.minZ, Math.min(b.maxZ, nz)));
         } else if (partId === 'legs_front') {
           const b = getLegsBounds('legs_front');
           state.legsZ.front = Math.round(Math.max(b.minZ, Math.min(b.maxZ, nz)));
+        } else if (partId && partId.startsWith('box_h_')) {
+          setSideHeight(partId.slice(6), nz);
+          clampAllParts();
+        } else if (partId && partId.startsWith('box_')) {
+          setBoxEdge(partId.slice(4), (partId === 'box_left' || partId === 'box_right') ? nx : nz);
         }
       }
 
@@ -1671,13 +2104,18 @@
           };
         }
         if (partId === 'pod') {
-          const halfW = state.enclosureMode === 'sealed' ? BOX_HALF_W : CANOPY_HALF_W;
+          const bx = getBoxBounds();
+          const px = state.enclosureMode === 'sealed' ? (state.pod.side === 'left' ? bx.x0 : bx.x1) : (state.pod.side === 'left' ? -CANOPY_HALF_W : CANOPY_HALF_W);
+          const minXBound = state.enclosureMode === 'sealed' ? bx.x0 : -CANOPY_HALF_W;
+          const maxXBound = state.enclosureMode === 'sealed' ? bx.x1 : CANOPY_HALF_W;
+          const minZ = state.enclosureMode === 'sealed' ? bx.z0 + 26 : -86;
+          const maxZ = state.enclosureMode === 'sealed' ? bx.z1 - 26 : 64;
           return {
             title: 'Hộp điều tốc + Jack DC 12V',
             hasX: false, hasZ: true,
-            x: state.pod.side === 'left' ? -halfW : halfW,
+            x: px,
             z: state.pod.z,
-            minX: -halfW, maxX: halfW, minZ: -78, maxZ: 64
+            minX: minXBound, maxX: maxXBound, minZ, maxZ
           };
         }
         if (partId === 'legs_rear') {
@@ -1697,6 +2135,75 @@
             x: 0, z: state.legsZ.front,
             minX: 0, maxX: 0, minZ: b.minZ, maxZ: b.maxZ
           };
+        }
+        if (partId && partId.startsWith('box_')) {
+          const bx = getBoxBounds();
+          const ch = getBoxCornerHeights();
+          const b = state.box;
+          if (partId === 'box_left') {
+            return {
+              title: 'Thành hộp Trái (X0)' + (b.syncLR ? ' [Đồng bộ L/R]' : ''),
+              hasX: true, hasZ: false,
+              x: bx.x0, z: bx.zMid,
+              minX: -190, maxX: b.syncLR ? -98 : Math.min(-96, bx.x1 - 196), minZ: bx.z0, maxZ: bx.z1
+            };
+          }
+          if (partId === 'box_right') {
+            return {
+              title: 'Thành hộp Phải (X1)' + (b.syncLR ? ' [Đồng bộ L/R]' : ''),
+              hasX: true, hasZ: false,
+              x: bx.x1, z: bx.zMid,
+              minX: b.syncLR ? 98 : Math.max(96, bx.x0 + 196), maxX: 190, minZ: bx.z0, maxZ: bx.z1
+            };
+          }
+          if (partId === 'box_rear') {
+            return {
+              title: 'Thành hộp Sau (Z0)' + (b.syncFB ? ' [Đồng bộ F/B]' : ''),
+              hasX: false, hasZ: true,
+              x: bx.xMid, z: bx.z0,
+              minX: bx.x0, maxX: bx.x1, minZ: -128, maxZ: Math.min(-76, bx.z1 - 172)
+            };
+          }
+          if (partId === 'box_front') {
+            return {
+              title: 'Thành hộp Trước (Z1)' + (b.syncFB ? ' [Đồng bộ F/B]' : ''),
+              hasX: false, hasZ: true,
+              x: bx.xMid, z: bx.z1,
+              minX: bx.x0, maxX: bx.x1, minZ: Math.max(50, bx.z0 + 172), maxZ: 124
+            };
+          }
+          if (partId === 'box_h_rear') {
+            return {
+              title: 'Chiều cao thành Sau (kéo lên/xuống)',
+              hasX: false, hasZ: true, isHeight: true,
+              x: bx.xMid, z: Math.round(b.hRear),
+              minX: 0, maxX: 0, minZ: 20, maxZ: 96
+            };
+          }
+          if (partId === 'box_h_front') {
+            return {
+              title: 'Chiều cao thành Trước (kéo lên/xuống)',
+              hasX: false, hasZ: true, isHeight: true,
+              x: bx.xMid, z: Math.round(b.hFront),
+              minX: 0, maxX: 0, minZ: 20, maxZ: 96
+            };
+          }
+          if (partId === 'box_h_left') {
+            return {
+              title: 'Chiều cao thành Trái' + (b.syncHeightLR ? ' [Đồng bộ L/R]' : ''),
+              hasX: false, hasZ: true, isHeight: true,
+              x: bx.x0, z: Math.round(ch.hLeft),
+              minX: 0, maxX: 0, minZ: 20, maxZ: 96
+            };
+          }
+          if (partId === 'box_h_right') {
+            return {
+              title: 'Chiều cao thành Phải' + (b.syncHeightLR ? ' [Đồng bộ L/R]' : ''),
+              hasX: false, hasZ: true, isHeight: true,
+              x: bx.x1, z: Math.round(ch.hRight),
+              minX: 0, maxX: 0, minZ: 20, maxZ: 96
+            };
+          }
         }
         return null;
       }
@@ -1776,20 +2283,20 @@
 
       // Tilted box anchored at (ax, ay, az) with local bounds [lx0..lx1, ly0..ly1, lz0..lz1]
       function pushTiltedBox(faces, edges, opts) {
-        const { ax, ay, az, lx0, lx1, ly0, ly1, lz0, lz1, sinT, cosT, color, stroke, maxTile = 28, bias = 0, alpha = 1 } = opts;
+        const { ax, ay, az, lx0, lx1, ly0, ly1, lz0, lz1, sinT, cosT, basis, color, stroke, maxTile = 28, bias = 0, alpha = 1 } = opts;
         if (lx1 - lx0 <= 0.1 || ly1 - ly0 <= 0.1 || lz1 - lz0 <= 0.1) return;
         const rgb = hexToRgb(color);
         const nxTiles = Math.max(1, Math.ceil(Math.abs(lx1 - lx0) / maxTile));
         const nyTiles = Math.max(1, Math.ceil(Math.abs(ly1 - ly0) / maxTile));
         const nzTiles = Math.max(1, Math.ceil(Math.abs(lz1 - lz0) / maxTile));
 
-        const pt = (lx, ly, lz) => toSlopedWorld(ax, ay, az, lx, ly, lz, sinT, cosT);
+        const pt = (lx, ly, lz) => toSlopedWorld(ax, ay, az, lx, ly, lz, sinT, cosT, basis);
         const kx = (t) => lx0 + (lx1 - lx0) * t;
         const ky = (t) => ly0 + (ly1 - ly0) * t;
         const kz = (t) => lz0 + (lz1 - lz0) * t;
 
         function emitTiltedFace(uSteps, vSteps, fn, localNormal) {
-          const wn = rotNormalX(localNormal, sinT, cosT);
+          const wn = rotNormalX(localNormal, sinT, cosT, basis);
           for (let iu = 0; iu < uSteps; iu++) {
             const u0 = iu / uSteps, u1 = (iu + 1) / uSteps;
             for (let iv = 0; iv < vSteps; iv++) {
@@ -1824,23 +2331,74 @@
         }
       }
 
+      // World-footprint planar roof plate extruded along basis.nUp so outer X/Z and seamX align exactly with walls
+      function pushRoofGridStrip(faces, edges, opts) {
+        const { x0, x1, z0, z1, xShift = 0, yRoofAt, basis, thick = PLATE_THICK, color, stroke, maxTile = 28, bias = -0.1, alpha = 1 } = opts;
+        if (x1 - x0 <= 0.1 || z1 - z0 <= 0.1) return;
+        const rgb = hexToRgb(color);
+        const nxTiles = Math.max(1, Math.ceil(Math.abs(x1 - x0) / maxTile));
+        const nzTiles = Math.max(1, Math.ceil(Math.abs(z1 - z0) / maxTile));
+        const nu = basis.nUp;
+        const ux = basis.uX;
+        const uz = basis.uZ;
+        const botPt = (wx, wz) => [wx + xShift, yRoofAt(wx, wz), wz];
+        const topPt = (wx, wz) => [wx + xShift + nu[0] * thick, yRoofAt(wx, wz) + nu[1] * thick, wz + nu[2] * thick];
+        const sidePt = (wx, wz, v) => [wx + xShift + nu[0] * thick * v, yRoofAt(wx, wz) + nu[1] * thick * v, wz + nu[2] * thick * v];
+        const kx = (t) => x0 + (x1 - x0) * t;
+        const kz = (t) => z0 + (z1 - z0) * t;
+
+        function emitQuadGrid(uSteps, vSteps, fn, expN) {
+          for (let iu = 0; iu < uSteps; iu++) {
+            const u0 = iu / uSteps, u1 = (iu + 1) / uSteps;
+            for (let iv = 0; iv < vSteps; iv++) {
+              const v0 = iv / vSteps, v1 = (iv + 1) / vSteps;
+              const raw = [fn(u0, v0), fn(u1, v0), fn(u1, v1), fn(u0, v1)];
+              const oriented = ensureOutwardQuad(raw, expN);
+              faces.push({ pts: oriented.pts, n: oriented.n, rgb, stroke: null, bias, twoSided: false, alpha });
+            }
+          }
+        }
+
+        emitQuadGrid(nxTiles, nzTiles, (u, v) => topPt(kx(u), kz(v)), nu);
+        emitQuadGrid(nxTiles, nzTiles, (u, v) => botPt(kx(u), kz(v)), [-nu[0], -nu[1], -nu[2]]);
+        emitQuadGrid(nxTiles, 1, (u, v) => sidePt(kx(u), z1, v), uz);
+        emitQuadGrid(nxTiles, 1, (u, v) => sidePt(kx(u), z0, v), [-uz[0], -uz[1], -uz[2]]);
+        emitQuadGrid(nzTiles, 1, (u, v) => sidePt(x1, kz(u), v), ux);
+        emitQuadGrid(nzTiles, 1, (u, v) => sidePt(x0, kz(u), v), [-ux[0], -ux[1], -ux[2]]);
+
+        if (stroke) {
+          const c = [
+            botPt(x0, z0), botPt(x1, z0), botPt(x1, z1), botPt(x0, z1),
+            topPt(x0, z0), topPt(x1, z0), topPt(x1, z1), topPt(x0, z1)
+          ];
+          const pairs = [
+            [0,1],[1,2],[2,3],[3,0],
+            [4,5],[5,6],[6,7],[7,4],
+            [0,4],[1,5],[2,6],[3,7]
+          ];
+          for (let i = 0; i < pairs.length; i++) {
+            edges.push({ a: c[pairs[i][0]], b: c[pairs[i][1]], color: stroke, width: 1, bias: bias - 0.8 });
+          }
+        }
+      }
+
       // Trapezoidal dovetail prism aligned to sloped roof plane at anchor (ax, ay, az)
       function pushTiltedDovetailPrism(faces, edges, opts) {
-        const { ax, ay, az, x0, x1, halfZ0, halfZ1, ly0, ly1, sinT, cosT, color, stroke, alpha = 1, bias = -0.25 } = opts;
+        const { ax, ay, az, x0, x1, halfZ0, halfZ1, ly0, ly1, sinT, cosT, basis, color, stroke, alpha = 1, bias = -0.25 } = opts;
         if (Math.abs(x1 - x0) <= 0.1 || Math.abs(ly1 - ly0) <= 0.1) return;
         const rgb = hexToRgb(color);
-        const pt = (lx, ly, lz) => toSlopedWorld(ax, ay, az, lx, ly, lz, sinT, cosT);
+        const pt = (lx, ly, lz) => toSlopedWorld(ax, ay, az, lx, ly, lz, sinT, cosT, basis);
         const b00 = pt(x0, ly0, -halfZ0), b01 = pt(x0, ly0, halfZ0);
         const b10 = pt(x1, ly0, -halfZ1), b11 = pt(x1, ly0, halfZ1);
         const t00 = pt(x0, ly1, -halfZ0), t01 = pt(x0, ly1, halfZ0);
         const t10 = pt(x1, ly1, -halfZ1), t11 = pt(x1, ly1, halfZ1);
         const quads = [
-          { raw: [t00, t10, t11, t01], exp: rotNormalX([0, 1, 0], sinT, cosT) },
-          { raw: [b00, b01, b11, b10], exp: rotNormalX([0, -1, 0], sinT, cosT) },
-          { raw: [b00, t00, t01, b01], exp: [-1, 0, 0] },
-          { raw: [b10, b11, t11, t10], exp: [1, 0, 0] },
-          { raw: [b00, b10, t10, t00], exp: rotNormalX([0, 0, -1], sinT, cosT) },
-          { raw: [b01, t01, t11, b11], exp: rotNormalX([0, 0, 1], sinT, cosT) }
+          { raw: [t00, t10, t11, t01], exp: rotNormalX([0, 1, 0], sinT, cosT, basis) },
+          { raw: [b00, b01, b11, b10], exp: rotNormalX([0, -1, 0], sinT, cosT, basis) },
+          { raw: [b00, t00, t01, b01], exp: rotNormalX([-1, 0, 0], sinT, cosT, basis) },
+          { raw: [b10, b11, t11, t10], exp: rotNormalX([1, 0, 0], sinT, cosT, basis) },
+          { raw: [b00, b10, t10, t00], exp: rotNormalX([0, 0, -1], sinT, cosT, basis) },
+          { raw: [b01, t01, t11, b11], exp: rotNormalX([0, 0, 1], sinT, cosT, basis) }
         ];
         for (let i = 0; i < quads.length; i++) {
           const oriented = ensureOutwardQuad(quads[i].raw, quads[i].exp);
@@ -1901,10 +2459,11 @@
       }
 
       function getCutoutWallBounds(wall) {
+        const bx = getBoxBounds();
         if (wall === 'rear' || wall === 'front') {
-          return { sMin: -BOX_HALF_W + 6, sMax: BOX_HALF_W - 6 };
+          return { sMin: bx.x0 + 6, sMax: bx.x1 - 6 };
         }
-        return { sMin: BOX_Z0 + 6, sMax: BOX_Z1 - 6 };
+        return { sMin: bx.z0 + 6, sMax: bx.z1 - 6 };
       }
 
       function clampCutout(c) {
@@ -2045,34 +2604,35 @@
       }
 
       function pushGasketWithNotches(faces, edges, yGas0, yGas1, cutouts) {
+        const bx = getBoxBounds();
         function getNotches(wall) {
           return cutouts
             .filter((c) => c.wall === wall && c.elev === 0)
             .map((c) => [c.pos - c.width * 0.5, c.pos + c.width * 0.5]);
         }
-        const rearSegs = subtractIntervals(-BOX_HALF_W, BOX_HALF_W, getNotches('rear'));
+        const rearSegs = subtractIntervals(bx.x0, bx.x1, getNotches('rear'));
         for (let i = 0; i < rearSegs.length; i++) {
-          pushSubdividedBox(faces, edges, { x0: rearSegs[i][0], x1: rearSegs[i][1], y0: yGas0, y1: yGas1, z0: BOX_Z0, z1: BOX_Z0 + 8, color: '#18181b', stroke: '#52525b', maxTile: 28 });
+          pushSubdividedBox(faces, edges, { x0: rearSegs[i][0], x1: rearSegs[i][1], y0: yGas0, y1: yGas1, z0: bx.z0, z1: bx.z0 + 8, color: '#18181b', stroke: '#52525b', maxTile: 28 });
         }
-        const frontSegs = subtractIntervals(-BOX_HALF_W, BOX_HALF_W, getNotches('front'));
+        const frontSegs = subtractIntervals(bx.x0, bx.x1, getNotches('front'));
         for (let i = 0; i < frontSegs.length; i++) {
-          pushSubdividedBox(faces, edges, { x0: frontSegs[i][0], x1: frontSegs[i][1], y0: yGas0, y1: yGas1, z0: BOX_Z1 - 8, z1: BOX_Z1, color: '#18181b', stroke: '#52525b', maxTile: 28 });
+          pushSubdividedBox(faces, edges, { x0: frontSegs[i][0], x1: frontSegs[i][1], y0: yGas0, y1: yGas1, z0: bx.z1 - 8, z1: bx.z1, color: '#18181b', stroke: '#52525b', maxTile: 28 });
         }
-        const leftSegs = subtractIntervals(BOX_Z0 + 8, BOX_Z1 - 8, getNotches('left'));
+        const leftSegs = subtractIntervals(bx.z0 + 8, bx.z1 - 8, getNotches('left'));
         for (let i = 0; i < leftSegs.length; i++) {
-          pushSubdividedBox(faces, edges, { x0: -BOX_HALF_W, x1: -BOX_HALF_W + 8, y0: yGas0, y1: yGas1, z0: leftSegs[i][0], z1: leftSegs[i][1], color: '#18181b', stroke: '#52525b', maxTile: 28 });
+          pushSubdividedBox(faces, edges, { x0: bx.x0, x1: bx.x0 + 8, y0: yGas0, y1: yGas1, z0: leftSegs[i][0], z1: leftSegs[i][1], color: '#18181b', stroke: '#52525b', maxTile: 28 });
         }
-        const rightSegs = subtractIntervals(BOX_Z0 + 8, BOX_Z1 - 8, getNotches('right'));
+        const rightSegs = subtractIntervals(bx.z0 + 8, bx.z1 - 8, getNotches('right'));
         for (let i = 0; i < rightSegs.length; i++) {
-          pushSubdividedBox(faces, edges, { x0: BOX_HALF_W - 8, x1: BOX_HALF_W, y0: yGas0, y1: yGas1, z0: rightSegs[i][0], z1: rightSegs[i][1], color: '#18181b', stroke: '#52525b', maxTile: 28 });
+          pushSubdividedBox(faces, edges, { x0: bx.x1 - 8, x1: bx.x1, y0: yGas0, y1: yGas1, z0: rightSegs[i][0], z1: rightSegs[i][1], color: '#18181b', stroke: '#52525b', maxTile: 28 });
         }
       }
 
       function pushTiltedFanPlateWithHole(faces, edges, opts) {
-        const { cx, ay, cz, ly0, ly1, halfW, halfD, holeR, segs = 32, sinT, cosT, color, stroke, boreColor, bias = 0, alpha = 1 } = opts;
+        const { cx, ay, cz, ly0, ly1, halfW, halfD, holeR, segs = 32, sinT, cosT, basis, color, stroke, boreColor, bias = 0, alpha = 1 } = opts;
         const rgb = hexToRgb(color);
         const boreRgb = hexToRgb(boreColor || color);
-        const pt = (lx, ly, lz) => toSlopedWorld(cx, ay, cz, lx, ly, lz, sinT, cosT);
+        const pt = (lx, ly, lz) => toSlopedWorld(cx, ay, cz, lx, ly, lz, sinT, cosT, basis);
 
         const inner = [];
         const outer = [];
@@ -2087,8 +2647,8 @@
           outer.push([t * cosA, t * sinA]);
         }
 
-        const nUp = rotNormalX([0, 1, 0], sinT, cosT);
-        const nDn = rotNormalX([0, -1, 0], sinT, cosT);
+        const nUp = rotNormalX([0, 1, 0], sinT, cosT, basis);
+        const nDn = rotNormalX([0, -1, 0], sinT, cosT, basis);
 
         for (let i = 0; i < segs; i++) {
           const j = (i + 1) % segs;
@@ -2109,7 +2669,7 @@
 
           const midX = (i0[0] + i1[0]) * 0.5;
           const midZ = (i0[1] + i1[1]) * 0.5;
-          const inDir = rotNormalX([-midX, 0, -midZ], sinT, cosT);
+          const inDir = rotNormalX([-midX, 0, -midZ], sinT, cosT, basis);
           const boreQ = ensureOutwardQuad(
             [pt(i0[0], ly0, i0[1]), pt(i1[0], ly0, i1[1]), pt(i1[0], ly1, i1[1]), pt(i0[0], ly1, i0[1])],
             inDir
@@ -2118,7 +2678,7 @@
 
           const omx = (o0[0] + o1[0]) * 0.5;
           const omz = (o0[1] + o1[1]) * 0.5;
-          const outDir = rotNormalX([omx, 0, omz], sinT, cosT);
+          const outDir = rotNormalX([omx, 0, omz], sinT, cosT, basis);
           const wallQ = ensureOutwardQuad(
             [pt(o0[0], ly0, o0[1]), pt(o1[0], ly0, o1[1]), pt(o1[0], ly1, o1[1]), pt(o0[0], ly1, o0[1])],
             outDir
@@ -2143,11 +2703,11 @@
       }
 
       function pushTiltedCylinderY(faces, edges, opts) {
-        const { cx, ay, cz, ly0, ly1, r, segs = 12, sinT, cosT, color, stroke, bias = 0 } = opts;
+        const { cx, ay, cz, ly0, ly1, r, segs = 12, sinT, cosT, basis, color, stroke, bias = 0 } = opts;
         const rgb = hexToRgb(color);
-        const pt = (lx, ly, lz) => toSlopedWorld(cx, ay, cz, lx, ly, lz, sinT, cosT);
-        const nUp = rotNormalX([0, 1, 0], sinT, cosT);
-        const nDn = rotNormalX([0, -1, 0], sinT, cosT);
+        const pt = (lx, ly, lz) => toSlopedWorld(cx, ay, cz, lx, ly, lz, sinT, cosT, basis);
+        const nUp = rotNormalX([0, 1, 0], sinT, cosT, basis);
+        const nDn = rotNormalX([0, -1, 0], sinT, cosT, basis);
 
         const ring = [];
         for (let i = 0; i < segs; i++) {
@@ -2161,7 +2721,7 @@
           const mz = (p0[1] + p1[1]) * 0.5;
           const sideQ = ensureOutwardQuad(
             [pt(p0[0], ly0, p0[1]), pt(p1[0], ly0, p1[1]), pt(p1[0], ly1, p1[1]), pt(p0[0], ly1, p0[1])],
-            rotNormalX([mx, 0, mz], sinT, cosT)
+            rotNormalX([mx, 0, mz], sinT, cosT, basis)
           );
           faces.push({ pts: sideQ.pts, n: sideQ.n, rgb, stroke: null, bias });
 
@@ -2184,10 +2744,10 @@
       }
 
       function pushTiltedDiscY(faces, opts) {
-        const { cx, ay, cz, ly, r, segs = 14, sinT, cosT, color, normalY = 1, bias = -0.5 } = opts;
+        const { cx, ay, cz, ly, r, segs = 14, sinT, cosT, basis, color, normalY = 1, bias = -0.5 } = opts;
         const rgb = hexToRgb(color);
-        const pt = (lx, locY, lz) => toSlopedWorld(cx, ay, cz, lx, locY, lz, sinT, cosT);
-        const wn = rotNormalX([0, normalY, 0], sinT, cosT);
+        const pt = (lx, locY, lz) => toSlopedWorld(cx, ay, cz, lx, locY, lz, sinT, cosT, basis);
+        const wn = rotNormalX([0, normalY, 0], sinT, cosT, basis);
         for (let i = 0; i < segs; i++) {
           const a0 = (Math.PI * 2 * i) / segs;
           const a1 = (Math.PI * 2 * (i + 1)) / segs;
@@ -2398,29 +2958,33 @@
         const cableMidX = Math.abs(ssdCx) < 25 ? -14 : (ssdCx + (ssdCx > 0 ? 10 : -10));
         const cableMidZ = Math.max(-LAPTOP_D * 0.5 - 3, Math.min(-25, cableStartZ - 14));
         if (state.enclosureMode === 'sealed') {
+          const bxBox = getBoxBounds();
           const cableCut = state.cutouts.find((c) => c.kind === 'cable');
           if (cableCut) {
             const yWallBotCable = gp.yGasketTop + ex * 14;
             const yHoleMid = cableCut.elev === 0
               ? (yLapTop + Math.min(8, cableCut.height * 0.5))
               : (yWallBotCable + cableCut.elev + Math.min(cableCut.height * 0.5, 10));
+            const leftOutX = Math.min(-LAPTOP_W * 0.5 - 8, bxBox.x0 - 8);
+            const rightOutX = Math.max(LAPTOP_W * 0.5 + 8, bxBox.x1 + 8);
+            const rearOutZ = Math.min(-LAPTOP_D * 0.5 - 6, bxBox.z0 - 12);
             let holePt, outPt, wrapPts = [];
             if (cableCut.wall === 'rear') {
-              holePt = [cableCut.pos, yHoleMid, BOX_Z0];
-              outPt = [cableCut.pos, yLapBase + 10, BOX_Z0 - 14];
+              holePt = [cableCut.pos, yHoleMid, bxBox.z0];
+              outPt = [cableCut.pos, yLapBase + 10, bxBox.z0 - 14];
             } else if (cableCut.wall === 'front') {
-              holePt = [cableCut.pos, yHoleMid, BOX_Z1];
-              outPt = [cableCut.pos, yLapBase + 10, BOX_Z1 + 14];
-              const wrapX = cableCut.pos <= 0 ? -LAPTOP_W * 0.5 - 8 : LAPTOP_W * 0.5 + 8;
-              wrapPts = [[wrapX, yLapBase + 10, BOX_Z1 + 14], [wrapX, yLapBase + 10, -LAPTOP_D * 0.5 - 6]];
+              holePt = [cableCut.pos, yHoleMid, bxBox.z1];
+              outPt = [cableCut.pos, yLapBase + 10, bxBox.z1 + 14];
+              const wrapX = cableCut.pos <= bxBox.xMid ? leftOutX : rightOutX;
+              wrapPts = [[wrapX, yLapBase + 10, bxBox.z1 + 14], [wrapX, yLapBase + 10, rearOutZ]];
             } else if (cableCut.wall === 'left') {
-              holePt = [-BOX_HALF_W, yHoleMid, cableCut.pos];
-              outPt = [-LAPTOP_W * 0.5 - 8, yLapBase + 10, cableCut.pos];
-              wrapPts = [[-LAPTOP_W * 0.5 - 8, yLapBase + 10, -LAPTOP_D * 0.5 - 6]];
+              holePt = [bxBox.x0, yHoleMid, cableCut.pos];
+              outPt = [leftOutX, yLapBase + 10, cableCut.pos];
+              wrapPts = [[leftOutX, yLapBase + 10, rearOutZ]];
             } else {
-              holePt = [BOX_HALF_W, yHoleMid, cableCut.pos];
-              outPt = [LAPTOP_W * 0.5 + 8, yLapBase + 10, cableCut.pos];
-              wrapPts = [[LAPTOP_W * 0.5 + 8, yLapBase + 10, -LAPTOP_D * 0.5 - 6]];
+              holePt = [bxBox.x1, yHoleMid, cableCut.pos];
+              outPt = [rightOutX, yLapBase + 10, cableCut.pos];
+              wrapPts = [[rightOutX, yLapBase + 10, rearOutZ]];
             }
             const ssdExitPt = cableCut.wall === 'front'
               ? [ssdCx, ySsdBase + 8, ssdBox.z1]
@@ -2431,7 +2995,7 @@
               edges.push({ a: pts[i], b: pts[i + 1], color: '#38bdf8', width: 2.8, bias: -1.0 });
             }
           } else {
-            edges.push({ a: [ssdCx, ySsdBase + 8, cableStartZ], b: [-17, ySsdBase + 8, BOX_Z0 + 3], color: '#f43f5e', width: 2.5, dashed: true, bias: -1.0 });
+            edges.push({ a: [ssdCx, ySsdBase + 8, cableStartZ], b: [-17, ySsdBase + 8, bxBox.z0 + 3], color: '#f43f5e', width: 2.5, dashed: true, bias: -1.0 });
           }
         } else {
           const cablePts = [
@@ -2457,6 +3021,10 @@
 
         // 4. Enclosure Geometry: SEALED SLOPED BOX vs OPEN BRIDGE
         if (state.enclosureMode === 'sealed') {
+          const bx = getBoxBounds();
+          const dovZs = getDovetailZs();
+          const xScaleRoof = Math.hypot(1, gp.slopeX);
+          const zScaleRoof = (Math.hypot(gp.slopeX, 1, gp.slopeZ) || 1) / xScaleRoof;
           const yGas0 = yLapTop + ex * 4;
           const yGas1 = yGas0 + 4;
           const shellAlpha = state.xrayShell ? 0.24 : 0.88;
@@ -2468,54 +3036,61 @@
 
           // 4 Clip-on side retention tabs (instead of permanent glue)
           [[-1, -55], [-1, 45], [1, -55], [1, 45]].forEach((cl) => {
-            const cx0 = cl[0] < 0 ? -LAPTOP_W * 0.5 - 3 : BOX_HALF_W;
-            const cx1 = cl[0] < 0 ? -BOX_HALF_W : LAPTOP_W * 0.5 + 3;
-            pushSubdividedBox(faces, edges, {
-              x0: cx0, x1: cx1, y0: yGas0 - 4, y1: yGas1, z0: cl[1] - 8, z1: cl[1] + 8,
-              color: cl[0] < 0 ? '#d97706' : '#64748b', stroke: themeColors.edgeLight, maxTile: 20
-            });
+            const raw0 = cl[0] < 0 ? -LAPTOP_W * 0.5 - 3 : bx.x1;
+            const raw1 = cl[0] < 0 ? bx.x0 : LAPTOP_W * 0.5 + 3;
+            const cx0 = Math.min(raw0, raw1);
+            const cx1 = Math.max(raw0, raw1);
+            if (cx1 - cx0 >= 1.5) {
+              pushSubdividedBox(faces, edges, {
+                x0: cx0, x1: cx1, y0: yGas0 - 4, y1: yGas1, z0: cl[1] - 8, z1: cl[1] + 8,
+                color: cl[0] < 0 ? '#d97706' : '#64748b', stroke: themeColors.edgeLight, maxTile: 20
+              });
+            }
           });
 
           const yWallBot = gp.yGasketTop + ex * 14;
-          const yRearTop = gp.yRoofAt(BOX_Z0);
-          const yFrontTop = gp.yRoofAt(BOX_Z1);
-          const yDivTop = gp.yRoofAt(DIVIDER_Z);
+          const ySeamRearTop = gp.yRoofAt(bx.seamX, bx.z0);
 
           ['left', 'right'].forEach((side) => {
             const isLeft = side === 'left';
             const sx = isLeft ? -1 : 1;
             const xShift = sx * ex * 28;
+            const xMinHalf = isLeft ? bx.x0 : bx.seamX;
+            const xMaxHalf = isLeft ? bx.seamX : bx.x1;
+            const sideFixedX = isLeft ? bx.x0 : bx.x1;
             const col = isLeft ? '#d97706' : '#64748b';
             const str = isLeft ? '#fbbf24' : '#94a3b8';
             const boreCol = isLeft ? '#92400e' : '#334155';
 
-            // Carved Hollow Walls (Side, Rear Half, Front Half) with real custom cutouts
+            // Carved Hollow Walls (Side, Rear Half, Front Half) with real custom cutouts & dual-axis slope
             pushWallWithCutouts(faces, edges, {
-              wall: side, s0: BOX_Z0, s1: BOX_Z1,
-              fixedCoord: isLeft ? -BOX_HALF_W : BOX_HALF_W, xShift,
-              yBot: yWallBot, yTopFn: (z) => gp.yRoofAt(z),
+              wall: side, s0: bx.z0, s1: bx.z1,
+              fixedCoord: sideFixedX, xShift,
+              yBot: yWallBot, yTopFn: (z) => gp.yRoofAt(sideFixedX, z),
               cutouts: state.cutouts, color: col, stroke: str, alpha: shellAlpha
             });
             pushWallWithCutouts(faces, edges, {
-              wall: 'rear', s0: isLeft ? -BOX_HALF_W : 0, s1: isLeft ? 0 : BOX_HALF_W,
-              fixedCoord: BOX_Z0, xShift,
-              yBot: yWallBot, yTopFn: () => yRearTop,
+              wall: 'rear', s0: xMinHalf, s1: xMaxHalf,
+              fixedCoord: bx.z0, xShift,
+              yBot: yWallBot, yTopFn: (x) => gp.yRoofAt(x, bx.z0),
               cutouts: state.cutouts, color: col, stroke: str, alpha: shellAlpha
             });
             pushWallWithCutouts(faces, edges, {
-              wall: 'front', s0: isLeft ? -BOX_HALF_W : 0, s1: isLeft ? 0 : BOX_HALF_W,
-              fixedCoord: BOX_Z1, xShift,
-              yBot: yWallBot, yTopFn: () => yFrontTop,
+              wall: 'front', s0: xMinHalf, s1: xMaxHalf,
+              fixedCoord: bx.z1, xShift,
+              yBot: yWallBot, yTopFn: (x) => gp.yRoofAt(x, bx.z1),
               cutouts: state.cutouts, color: col, stroke: str, alpha: shellAlpha
             });
 
             // Internal 2-Chamber Divider Wall (z = -11)
             if (state.divider) {
-              const dX0 = (isLeft ? -BOX_HALF_W + 2 : 0) + xShift;
-              const dX1 = (isLeft ? 0 : BOX_HALF_W - 2) + xShift;
+              const rawDX0 = isLeft ? bx.x0 + 2 : bx.seamX;
+              const rawDX1 = isLeft ? bx.seamX : bx.x1 - 2;
               pushSubdividedWall(faces, edges, {
-                p0: [dX0, DIVIDER_Z], p1: [dX1, DIVIDER_Z],
-                yBot: yWallBot, yTop0: yDivTop, yTop1: yDivTop,
+                p0: [rawDX0 + xShift, DIVIDER_Z], p1: [rawDX1 + xShift, DIVIDER_Z],
+                yBot: yWallBot,
+                yTop0: gp.yRoofAt(rawDX0, DIVIDER_Z),
+                yTop1: gp.yRoofAt(rawDX1, DIVIDER_Z),
                 color: '#10b981', stroke: '#34d399', alpha: divAlpha, bias: -0.2
               });
             }
@@ -2528,78 +3103,67 @@
 
             const fR = halfFans[0];
             const fF = halfFans[1];
-            const halfTile = 42; // 84 x 84 mm bay tile (< 86 mm separation => zero overlap)
+            const halfTile = 42; // 84 x 84 mm bay tile (< 84+ mm separation => zero overlap)
             const zR0 = fR.cz - halfTile, zR1 = fR.cz + halfTile;
             const zF0 = fF.cz - halfTile, zF1 = fF.cz + halfTile;
 
-            function roofStrip(lx0, lx1, z0, z1) {
-              if (lx1 - lx0 <= 0.3 || z1 - z0 <= 0.3) return;
-              const wx0 = sx * lx0 + xShift;
-              const wx1 = sx * lx1 + xShift;
-              const zMid = (z0 + z1) * 0.5;
-              const halfLenZ = (z1 - z0) * 0.5 / cosT;
-              pushTiltedBox(faces, edges, {
-                ax: (wx0 + wx1) * 0.5,
-                ay: gp.yRoofAt(zMid),
-                az: zMid,
-                lx0: -Math.abs(wx1 - wx0) * 0.5,
-                lx1:  Math.abs(wx1 - wx0) * 0.5,
-                ly0: 0, ly1: PLATE_THICK,
-                lz0: -halfLenZ, lz1: halfLenZ,
-                sinT, cosT,
+            function roofStrip(wx0, wx1, z0, z1) {
+              if (wx1 - wx0 <= 0.3 || z1 - z0 <= 0.3) return;
+              pushRoofGridStrip(faces, edges, {
+                x0: wx0, x1: wx1, z0, z1, xShift,
+                yRoofAt: gp.yRoofAt, basis: gp.basis,
+                thick: PLATE_THICK,
                 color: col, stroke: str, alpha: roofAlpha
               });
             }
 
             // Band 1: Behind rear fan
-            roofStrip(0, BOX_HALF_W, BOX_Z0, zR0);
+            roofStrip(xMinHalf, xMaxHalf, bx.z0, zR0);
             // Band 2: Rear fan row (left strip + hole bay + right strip)
-            const rAbs = Math.abs(fR.cx);
-            roofStrip(0, rAbs - halfTile, zR0, zR1);
+            roofStrip(xMinHalf, fR.cx - halfTile, zR0, zR1);
             pushTiltedFanPlateWithHole(faces, edges, {
-              cx: fR.cx + xShift, ay: gp.yRoofAt(fR.cz), cz: fR.cz,
+              cx: fR.cx + xShift, ay: gp.yRoofAt(fR.cx, fR.cz), cz: fR.cz,
               ly0: 0, ly1: PLATE_THICK,
-              halfW: halfTile, halfD: halfTile / cosT, holeR: FAN_BORE_R, segs: 32,
-              sinT, cosT, color: col, stroke: str, boreColor: boreCol, alpha: roofAlpha
+              halfW: halfTile * xScaleRoof, halfD: halfTile * zScaleRoof, holeR: FAN_BORE_R, segs: 32,
+              sinT, cosT, basis: gp.basis, color: col, stroke: str, boreColor: boreCol, alpha: roofAlpha
             });
-            roofStrip(rAbs + halfTile, BOX_HALF_W, zR0, zR1);
+            roofStrip(fR.cx + halfTile, xMaxHalf, zR0, zR1);
             // Band 3: Between rear & front fans
-            roofStrip(0, BOX_HALF_W, zR1, zF0);
+            roofStrip(xMinHalf, xMaxHalf, zR1, zF0);
             // Band 4: Front fan row
-            const fAbs = Math.abs(fF.cx);
-            roofStrip(0, fAbs - halfTile, zF0, zF1);
+            roofStrip(xMinHalf, fF.cx - halfTile, zF0, zF1);
             pushTiltedFanPlateWithHole(faces, edges, {
-              cx: fF.cx + xShift, ay: gp.yRoofAt(fF.cz), cz: fF.cz,
+              cx: fF.cx + xShift, ay: gp.yRoofAt(fF.cx, fF.cz), cz: fF.cz,
               ly0: 0, ly1: PLATE_THICK,
-              halfW: halfTile, halfD: halfTile / cosT, holeR: FAN_BORE_R, segs: 32,
-              sinT, cosT, color: col, stroke: str, boreColor: boreCol, alpha: roofAlpha
+              halfW: halfTile * xScaleRoof, halfD: halfTile * zScaleRoof, holeR: FAN_BORE_R, segs: 32,
+              sinT, cosT, basis: gp.basis, color: col, stroke: str, boreColor: boreCol, alpha: roofAlpha
             });
-            roofStrip(fAbs + halfTile, BOX_HALF_W, zF0, zF1);
+            roofStrip(fF.cx + halfTile, xMaxHalf, zF0, zF1);
             // Band 5: In front of front fan
-            roofStrip(0, BOX_HALF_W, zF1, BOX_Z1);
+            roofStrip(xMinHalf, xMaxHalf, zF1, bx.z1);
 
-            // Interlocking Roof Dovetails (X = 0 seam) + Collinear Rear-Wall Alignment Key
-            for (let di = 0; di < DOVETAIL_ZS.length; di++) {
-              const dz = DOVETAIL_ZS[di];
+            // Interlocking Roof Dovetails (X = bx.seamX seam) + Collinear Rear-Wall Alignment Key
+            for (let di = 0; di < dovZs.length; di++) {
+              const dz = dovZs[di];
               if (isLeft) {
                 pushTiltedDovetailPrism(faces, edges, {
-                  ax: xShift, ay: gp.yRoofAt(dz), az: dz,
-                  x0: 0, x1: DOVETAIL_DEPTH,
-                  halfZ0: (DOVETAIL_NECK * 0.5) / cosT,
-                  halfZ1: (DOVETAIL_HEAD * 0.5) / cosT,
+                  ax: bx.seamX + xShift, ay: gp.yRoofAt(bx.seamX, dz), az: dz,
+                  x0: 0, x1: DOVETAIL_DEPTH * xScaleRoof,
+                  halfZ0: (DOVETAIL_NECK * 0.5) * zScaleRoof,
+                  halfZ1: (DOVETAIL_HEAD * 0.5) * zScaleRoof,
                   ly0: -DOVETAIL_RIB_H, ly1: PLATE_THICK + 0.15,
-                  sinT, cosT,
+                  sinT, cosT, basis: gp.basis,
                   color: '#f59e0b', stroke: '#fde68a',
                   alpha: Math.min(0.95, roofAlpha + 0.18), bias: -0.35
                 });
               } else {
                 pushTiltedDovetailPrism(faces, edges, {
-                  ax: xShift, ay: gp.yRoofAt(dz), az: dz,
-                  x0: 0, x1: DOVETAIL_DEPTH + 0.3,
-                  halfZ0: ((DOVETAIL_NECK + 0.6) * 0.5) / cosT,
-                  halfZ1: ((DOVETAIL_HEAD + 0.6) * 0.5) / cosT,
+                  ax: bx.seamX + xShift, ay: gp.yRoofAt(bx.seamX, dz), az: dz,
+                  x0: 0, x1: (DOVETAIL_DEPTH + 0.3) * xScaleRoof,
+                  halfZ0: ((DOVETAIL_NECK + 0.6) * 0.5) * zScaleRoof,
+                  halfZ1: ((DOVETAIL_HEAD + 0.6) * 0.5) * zScaleRoof,
                   ly0: -DOVETAIL_RIB_H, ly1: PLATE_THICK + 0.2,
-                  sinT, cosT,
+                  sinT, cosT, basis: gp.basis,
                   color: '#0f172a', stroke: '#38bdf8',
                   alpha: Math.min(0.88, roofAlpha + 0.15), bias: -0.32
                 });
@@ -2607,17 +3171,17 @@
             }
             if (isLeft) {
               pushSubdividedBox(faces, edges, {
-                x0: xShift, x1: xShift + 6,
-                y0: yWallBot + 1, y1: yRearTop - 1,
-                z0: BOX_Z0 + 1.4, z1: BOX_Z0 + 7.2,
+                x0: bx.seamX + xShift, x1: bx.seamX + xShift + 6,
+                y0: yWallBot + 1, y1: ySeamRearTop - 1,
+                z0: bx.z0 + 1.4, z1: bx.z0 + 7.2,
                 color: '#f59e0b', stroke: '#fde68a',
                 maxTile: 20, alpha: Math.min(0.92, shellAlpha + 0.2), bias: -0.3
               });
             } else {
               pushSubdividedBox(faces, edges, {
-                x0: xShift, x1: xShift + 10,
-                y0: yWallBot + 1, y1: yRearTop - 1,
-                z0: BOX_Z0 + 1.4, z1: BOX_Z0 + 8.0,
+                x0: bx.seamX + xShift, x1: bx.seamX + xShift + 10,
+                y0: yWallBot + 1, y1: ySeamRearTop - 1,
+                z0: bx.z0 + 1.4, z1: bx.z0 + 8.0,
                 color: '#334155', stroke: '#38bdf8',
                 maxTile: 20, alpha: Math.min(0.72, shellAlpha + 0.15), bias: -0.28
               });
@@ -2628,11 +3192,12 @@
           for (let ci = 0; ci < state.cutouts.length; ci++) {
             const c = state.cutouts[ci];
             const isZWall = c.wall === 'rear' || c.wall === 'front';
-            const cXShift = isZWall ? (c.pos < 0 ? -ex * 28 : ex * 28) : (c.wall === 'left' ? -ex * 28 : ex * 28);
-            const wallCoord = c.wall === 'rear' ? BOX_Z0 : (c.wall === 'front' ? BOX_Z1 : (c.wall === 'left' ? -BOX_HALF_W : BOX_HALF_W) + cXShift);
+            const cXShift = isZWall ? (c.pos < bx.seamX ? -ex * 28 : ex * 28) : (c.wall === 'left' ? -ex * 28 : ex * 28);
+            const wallCoord = c.wall === 'rear' ? bx.z0 : (c.wall === 'front' ? bx.z1 : (c.wall === 'left' ? bx.x0 : bx.x1) + cXShift);
+            const refX = isZWall ? c.pos : (c.wall === 'left' ? bx.x0 : bx.x1);
             const refZ = isZWall ? wallCoord : c.pos;
             const yH0 = yWallBot + c.elev;
-            const yH1 = Math.min(gp.yRoofAt(refZ) - 2, yH0 + c.height);
+            const yH1 = Math.min(gp.yRoofAt(refX, refZ) - 2, yH0 + c.height);
             const pad = 7;
             const box = isZWall
               ? { x0: c.pos + cXShift - c.width * 0.5, x1: c.pos + cXShift + c.width * 0.5, y0: yH0, y1: Math.max(yH0 + 4, yH1), z0: wallCoord - pad, z1: wallCoord + pad }
@@ -2647,6 +3212,71 @@
               label: c.label,
               canMoveWall: true,
               boxes: [box]
+            });
+          }
+
+          // 8 Interactive 3D Box Handles: 4 horizontal edge bars (#0ea5e9) + 4 vertical top height knobs (#10b981)
+          const yRoofRearMid = gp.yRoofAt(bx.xMid, bx.z0);
+          const yRoofFrontMid = gp.yRoofAt(bx.xMid, bx.z1);
+          const yRoofLeftMid = gp.yRoofAt(bx.x0, bx.zMid);
+          const yRoofRightMid = gp.yRoofAt(bx.x1, bx.zMid);
+          const leftBarZ0 = bx.z1 - 64;
+          const leftBarZ1 = bx.z1 - 24;
+          const yRoofLeftBar = gp.yRoofAt(bx.x0, (leftBarZ0 + leftBarZ1) * 0.5);
+          const rearBarX0 = bx.xMid - 66;
+          const rearBarX1 = bx.xMid - 22;
+          const yRoofRearBar = gp.yRoofAt((rearBarX0 + rearBarX1) * 0.5, bx.z0);
+
+          const edgeHandles = [
+            { id: 'box_left',  edge: 'left',  label: 'Cạnh trái (X0)',  planeY: yRoofLeftBar,  x0: bx.x0 - 12 - ex * 28, x1: bx.x0 - 3 - ex * 28, y0: yRoofLeftBar - 4,  y1: yRoofLeftBar + 3,  z0: leftBarZ0,    z1: leftBarZ1 },
+            { id: 'box_right', edge: 'right', label: 'Cạnh phải (X1)',  planeY: yRoofRightMid, x0: bx.x1 + 3 + ex * 28,  x1: bx.x1 + 12 + ex * 28, y0: yRoofRightMid - 4, y1: yRoofRightMid + 3, z0: bx.zMid - 22, z1: bx.zMid + 22 },
+            { id: 'box_rear',  edge: 'rear',  label: 'Cạnh sau (Z0)',   planeY: yRoofRearBar,  x0: rearBarX0,            x1: rearBarX1,            y0: yRoofRearBar - 4,  y1: yRoofRearBar + 3,  z0: bx.z0 - 12,   z1: bx.z0 - 3 },
+            { id: 'box_front', edge: 'front', label: 'Cạnh trước (Z1)', planeY: yRoofFrontMid, x0: bx.xMid - 24,         x1: bx.xMid + 24,         y0: yRoofFrontMid - 4, y1: yRoofFrontMid + 3, z0: bx.z1 + 3,    z1: bx.z1 + 12 }
+          ];
+          for (let hi = 0; hi < edgeHandles.length; hi++) {
+            const eh = edgeHandles[hi];
+            const isSelH = state.selectedPart === eh.id || state.hoveredPart === eh.id;
+            pushSubdividedBox(faces, edges, {
+              x0: eh.x0, x1: eh.x1, y0: eh.y0, y1: eh.y1, z0: eh.z0, z1: eh.z1,
+              color: isSelH ? '#38bdf8' : '#0ea5e9',
+              stroke: isSelH ? '#e0f2fe' : '#bae6fd',
+              maxTile: 26, bias: -0.9
+            });
+            pickables.push({
+              id: eh.id,
+              isBoxEdge: true,
+              edge: eh.edge,
+              label: eh.label,
+              planeY: eh.planeY,
+              sloped: false,
+              canMoveX: eh.edge === 'left' || eh.edge === 'right',
+              canMoveZ: eh.edge === 'rear' || eh.edge === 'front',
+              boxes: [{ x0: eh.x0 - 2, x1: eh.x1 + 2, y0: eh.y0 - 1, y1: eh.y1 + 0.5, z0: eh.z0 - 2, z1: eh.z1 + 2 }]
+            });
+          }
+
+          const heightHandles = [
+            { id: 'box_h_rear',  side: 'rear',  label: 'Chiều cao thành sau',   hx: bx.xMid,            hy: yRoofRearMid + 9,  hz: bx.z0,   x0: bx.xMid - 18,        x1: bx.xMid + 18,        y0: yRoofRearMid + 5,  y1: yRoofRearMid + 13,  z0: bx.z0 - 4,    z1: bx.z0 + 4 },
+            { id: 'box_h_front', side: 'front', label: 'Chiều cao thành trước', hx: bx.xMid,            hy: yRoofFrontMid + 9, hz: bx.z1,   x0: bx.xMid - 18,        x1: bx.xMid + 18,        y0: yRoofFrontMid + 5, y1: yRoofFrontMid + 13, z0: bx.z1 - 4,    z1: bx.z1 + 4 },
+            { id: 'box_h_left',  side: 'left',  label: 'Chiều cao thành trái',  hx: bx.x0 - ex * 28,    hy: yRoofLeftMid + 9,  hz: bx.zMid, x0: bx.x0 - 4 - ex * 28, x1: bx.x0 + 4 - ex * 28, y0: yRoofLeftMid + 5,  y1: yRoofLeftMid + 13,  z0: bx.zMid - 18, z1: bx.zMid + 18 },
+            { id: 'box_h_right', side: 'right', label: 'Chiều cao thành phải',  hx: bx.x1 + ex * 28,    hy: yRoofRightMid + 9, hz: bx.zMid, x0: bx.x1 - 4 + ex * 28, x1: bx.x1 + 4 + ex * 28, y0: yRoofRightMid + 5, y1: yRoofRightMid + 13, z0: bx.zMid - 18, z1: bx.zMid + 18 }
+          ];
+          for (let hi = 0; hi < heightHandles.length; hi++) {
+            const hh = heightHandles[hi];
+            const isSelH = state.selectedPart === hh.id || state.hoveredPart === hh.id;
+            pushSubdividedBox(faces, edges, {
+              x0: hh.x0, x1: hh.x1, y0: hh.y0, y1: hh.y1, z0: hh.z0, z1: hh.z1,
+              color: isSelH ? '#34d399' : '#10b981',
+              stroke: isSelH ? '#d1fae5' : '#a7f3d0',
+              maxTile: 24, bias: -0.95
+            });
+            pickables.push({
+              id: hh.id,
+              isBoxHeight: true,
+              side: hh.side,
+              label: hh.label,
+              anchorWorld: [hh.hx, hh.hy, hh.hz],
+              boxes: [{ x0: hh.x0 - 2, x1: hh.x1 + 2, y0: hh.y0 - 0.5, y1: hh.y1 + 2, z0: hh.z0 - 2, z1: hh.z1 + 2 }]
             });
           }
         } else {
@@ -2749,8 +3379,9 @@
               }
             }
 
-            for (let di = 0; di < DOVETAIL_ZS.length; di++) {
-              const dz = DOVETAIL_ZS[di];
+            const openDovs = [-88, -7, 74];
+            for (let di = 0; di < openDovs.length; di++) {
+              const dz = openDovs[di];
               if (isLeft) {
                 pushTiltedDovetailPrism(faces, edges, {
                   ax: xShift, ay: y0, az: dz,
@@ -2782,11 +3413,12 @@
         if (state.podEnabled) {
           const isLeftPod = state.pod.side === 'left';
           const sx = isLeftPod ? -1 : 1;
-          const halfSpan = state.enclosureMode === 'sealed' ? BOX_HALF_W : CANOPY_HALF_W;
+          const bxPod = getBoxBounds();
+          const wallXPod = state.enclosureMode === 'sealed' ? (isLeftPod ? bxPod.x0 : bxPod.x1) : (sx * CANOPY_HALF_W);
           const xShift = sx * ex * (state.enclosureMode === 'sealed' ? 28 : 32);
-          const podX0 = isLeftPod ? (-halfSpan - 26 + xShift) : (halfSpan + xShift);
+          const podX0 = isLeftPod ? (wallXPod - 26 + xShift) : (wallXPod + xShift);
           const podX1 = podX0 + 26;
-          const podYTop = gp.yRoofAt(state.pod.z) + PLATE_THICK;
+          const podYTop = gp.yRoofAt(wallXPod, state.pod.z) + PLATE_THICK;
           const podYBot = podYTop - 18;
           const podZ0 = state.pod.z - 22;
           const podZ1 = state.pod.z + 22;
@@ -2826,9 +3458,9 @@
           const sx = f.side === 'left' ? -1 : 1;
           const fx = f.cx + sx * ex * lateralFactor;
           const fz = f.cz;
-          const roofY = gp.yRoofAt(fz);
+          const roofY = gp.yRoofAt(f.cx, fz);
 
-          const basePt = toSlopedWorld(fx, roofY, fz, 0, liftDist, 0, sinT, cosT);
+          const basePt = toSlopedWorld(fx, roofY, fz, 0, liftDist, 0, sinT, cosT, gp.basis);
           const ax = basePt[0], ay = basePt[1], az = basePt[2];
 
           if (ex > 0.04) {
@@ -2836,8 +3468,8 @@
             for (let c = 0; c < cornerPairs.length; c++) {
               const gx = cornerPairs[c][0], gz = cornerPairs[c][1];
               edges.push({
-                a: toSlopedWorld(fx, roofY, fz, gx, PLATE_THICK, gz, sinT, cosT),
-                b: toSlopedWorld(fx, roofY, fz, gx, liftDist, gz, sinT, cosT),
+                a: toSlopedWorld(fx, roofY, fz, gx, PLATE_THICK, gz, sinT, cosT, gp.basis),
+                b: toSlopedWorld(fx, roofY, fz, gx, liftDist, gz, sinT, cosT, gp.basis),
                 color: themeColors.guideLine, width: 1.2, dashed: true, bias: -0.5
               });
             }
@@ -2845,22 +3477,23 @@
 
           const isOut = f.dir === 'out';
           const dirAccent = isOut ? '#f43f5e' : '#0ea5e9';
-          const ptFan = (lx, ly, lz) => toSlopedWorld(ax, ay, az, lx, ly, lz, sinT, cosT);
+          const ptFan = (lx, ly, lz) => toSlopedWorld(ax, ay, az, lx, ly, lz, sinT, cosT, gp.basis);
 
           // Fan square shroud with hollow Ø76 mm bore
           pushTiltedFanPlateWithHole(faces, edges, {
             cx: ax, ay, cz: az, ly0: 0, ly1: fThick,
             halfW: FAN_SIZE * 0.5, halfD: FAN_SIZE * 0.5,
-            holeR: FAN_BORE_R, segs: 32, sinT, cosT,
+            holeR: FAN_BORE_R, segs: 32, sinT, cosT, basis: gp.basis,
             color: '#1e222a', stroke: dirAccent, boreColor: '#13161c'
           });
 
           // 4 Silver M4 mounting screws
           const screws = [[-hp, -hp], [hp, -hp], [-hp, hp], [hp, hp]];
           for (let s = 0; s < screws.length; s++) {
+            const sOrg = ptFan(screws[s][0], fThick, screws[s][1]);
             pushTiltedCylinderY(faces, edges, {
-              cx: ax + screws[s][0], ay, cz: az + screws[s][1],
-              ly0: fThick, ly1: fThick + 2.2, r: 2.6, segs: 8, sinT, cosT,
+              cx: sOrg[0], ay: sOrg[1], cz: sOrg[2],
+              ly0: 0, ly1: 2.2, r: 2.6, segs: 8, sinT, cosT, basis: gp.basis,
               color: '#e2e8f0', stroke: null, bias: -0.8
             });
           }
@@ -2882,16 +3515,16 @@
           const lyHub0 = 3, lyHub1 = fThick - 2;
           pushTiltedCylinderY(faces, edges, {
             cx: ax, ay, cz: az, ly0: lyHub0, ly1: lyHub1, r: 14, segs: 12,
-            sinT, cosT, color: '#272c36', stroke: '#475569', bias: -0.2
+            sinT, cosT, basis: gp.basis, color: '#272c36', stroke: '#475569', bias: -0.2
           });
           // Colored center badge indicating Push (cyan) vs Pull (rose)
           pushTiltedDiscY(faces, {
             cx: ax, ay, cz: az, ly: lyHub1 + 0.3, r: 9.5, segs: 12,
-            sinT, cosT, color: dirAccent, bias: -0.7
+            sinT, cosT, basis: gp.basis, color: dirAccent, bias: -0.7
           });
           pushTiltedDiscY(faces, {
             cx: ax, ay, cz: az, ly: lyHub1 + 0.5, r: 4.5, segs: 10,
-            sinT, cosT, color: '#f8fafc', bias: -0.9
+            sinT, cosT, basis: gp.basis, color: '#f8fafc', bias: -0.9
           });
 
           // 7 Angled Rotating Fan Blades (reverse spin & pitch when OUT)
@@ -2935,6 +3568,8 @@
             label: f.label,
             planeY: ay,
             sloped: state.enclosureMode === 'sealed',
+            anchorPoint: basePt,
+            basis: gp.basis,
             yBaseAtZ0: gp.yBaseAtZ0 + liftDist * cosT,
             zRef: gp.zRef - liftDist * sinT,
             sinT, cosT,
@@ -2950,23 +3585,28 @@
         const opt = evaluateOptimization();
         const fRef = state.fans[1];
         const fRefWx = fRef.cx + ex * lateralFactor;
-        const fRefRoofY = gp.yRoofAt(fRef.cz);
-        const fRefTop = toSlopedWorld(fRefWx, fRefRoofY, fRef.cz, 0, liftDist + fThick, -hp, sinT, cosT);
+        const fRefRoofY = gp.yRoofAt(fRef.cx, fRef.cz);
+        const fRefTop = toSlopedWorld(fRefWx, fRefRoofY, fRef.cz, 0, liftDist + fThick, -hp, sinT, cosT, gp.basis);
         const ssdClrDetails = opt.ssdClearanceDetails || getSsdClearanceDetails();
         const ssdClear = ssdClrDetails.minClearance.toFixed(1);
+        const ssdSpanX = ssdClrDetails.limitingX !== undefined ? ssdClrDetails.limitingX : ssdCx;
         const ssdSpanZ = ssdClrDetails.limitingZ;
+        const bxLbl = getBoxBounds();
+        const dovLblZs = getDovetailZs();
+        const midDovZ = dovLblZs[Math.floor(dovLblZs.length / 2)];
+        const dovCountLbl = state.enclosureMode === 'sealed' ? dovLblZs.length : 3;
 
         labels.push(
           { type: 'span', a: [-LAPTOP_W * 0.5, yLapBase, LAPTOP_D * 0.5 + 14], b: [LAPTOP_W * 0.5, yLapBase, LAPTOP_D * 0.5 + 14], text: '359.6 mm (Laptop)' },
           { type: 'span', a: [-LAPTOP_W * 0.5 - 14, yLapBase, -LAPTOP_D * 0.5], b: [-LAPTOP_W * 0.5 - 14, yLapBase, LAPTOP_D * 0.5], text: '266.4 mm' },
           { type: 'pin',  pt: fRefTop, text: 'Ốc quạt: 71.5 × 71.5 mm (M4)' },
           { type: 'pin',  pt: [ssdCx, ySsdTop, ssdCz], text: 'ACASIS EC1401 (' + ssdDim.w + ' × ' + ssdDim.d + ' × 17 mm)' },
-          { type: 'span', a: [ssdCx + ssdDim.w * 0.35, ySsdTop, ssdSpanZ], b: [ssdCx + ssdDim.w * 0.35, gp.yRoofAt(ssdSpanZ), ssdSpanZ], text: 'Hở min SSD: ' + ssdClear + ' mm' },
-          { type: 'pin',  pt: [0, gp.yRoofAt(-7) + PLATE_THICK + 1, -7], text: '3 mộng đuôi én (X = 0 · 10×17 mm)' },
+          { type: 'span', a: [ssdSpanX, ySsdTop, ssdSpanZ], b: [ssdSpanX, gp.yRoofAt(ssdSpanX, ssdSpanZ), ssdSpanZ], text: 'Hở min SSD: ' + ssdClear + ' mm' },
+          { type: 'pin',  pt: [bxLbl.seamX, gp.yRoofAt(bxLbl.seamX, midDovZ) + PLATE_THICK + 1, midDovZ], text: dovCountLbl + ' mộng đuôi én (X = ' + (bxLbl.seamX >= 0 ? '+' : '') + bxLbl.seamX + ' · 10×17 mm)' },
           { type: 'pin',  pt: [-184, yLapBase + 10, -66], text: 'Khe xả nóng thoáng 100%' }
         );
         if (state.enclosureMode === 'sealed' && state.divider) {
-          labels.push({ type: 'pin', pt: [0, gp.yRoofAt(DIVIDER_Z), DIVIDER_Z], text: 'Vách ngăn 2 khoang' });
+          labels.push({ type: 'pin', pt: [bxLbl.seamX, gp.yRoofAt(bxLbl.seamX, DIVIDER_Z), DIVIDER_Z], text: 'Vách ngăn 2 khoang' });
         }
 
         return {
@@ -3067,10 +3707,10 @@
           const sx = f.side === 'left' ? -1 : 1;
           const fx = f.cx + sx * ex * lateralFactor;
           const fz = f.cz;
-          const roofY = gp.yRoofAt(fz);
+          const roofY = gp.yRoofAt(f.cx, fz);
 
-          const topPt = toSlopedWorld(fx, roofY, fz, 0, liftDist + fThick + 38, 0, sinT, cosT);
-          const midPt = toSlopedWorld(fx, roofY, fz, 0, liftDist - 10, 0, sinT, cosT);
+          const topPt = toSlopedWorld(fx, roofY, fz, 0, liftDist + fThick + 38, 0, sinT, cosT, gp.basis);
+          const midPt = toSlopedWorld(fx, roofY, fz, 0, liftDist - 10, 0, sinT, cosT, gp.basis);
           const overSsd = (Math.abs(fx - scene.ssdCx) < scene.ssdDim.w * 0.55) &&
                           (Math.abs(fz - scene.ssdCz) < scene.ssdDim.d * 0.55);
           const floorY = (overSsd ? scene.ySsdTop : scene.yLapTop) + 2;
@@ -3126,8 +3766,8 @@
           const az = pair.fromFan.cz;
           const bx = pair.toFan.cx + sx2 * ex * lateralFactor;
           const bz = pair.toFan.cz;
-          const ay = gp.yRoofAt(az) - 6;
-          const by = gp.yRoofAt(bz) - 6;
+          const ay = gp.yRoofAt(pair.fromFan.cx, az) - 6;
+          const by = gp.yRoofAt(pair.toFan.cx, bz) - 6;
 
           for (let k = 0; k < 4; k++) {
             const phase = (timeSec * 1.18 + sc * 0.3 + k * 0.25) % 1;
@@ -3197,6 +3837,7 @@
 
         // 5. Custom Wall Bleed-Vent Airflow Streamlines
         if (state.enclosureMode === 'sealed') {
+          const bxFlow = getBoxBounds();
           const yWallBot = gp.yGasketTop + ex * 14;
           const totalIn = state.fans.filter((f) => f.dir === 'in').length;
           const flowSign = totalIn > 0 ? 1 : -1;
@@ -3205,7 +3846,7 @@
             if (c.kind !== 'vent') continue;
             const yMid = yWallBot + c.elev + c.height * 0.5;
             const xShift = (c.wall === 'rear' || c.wall === 'front')
-              ? (c.pos < 0 ? -ex * 28 : ex * 28)
+              ? (c.pos < bxFlow.seamX ? -ex * 28 : ex * 28)
               : (c.wall === 'left' ? -ex * 28 : ex * 28);
             for (let k = 0; k < 3; k++) {
               const phase = (timeSec * 0.92 + ci * 0.31 + k * 0.33) % 1;
@@ -3213,10 +3854,10 @@
               const sPos = c.pos + sOff;
               drawStreamArc(frame, (t) => {
                 const d = (flowSign > 0 ? t : 1 - t) * 44;
-                if (c.wall === 'rear')  return [sPos + xShift, yMid + d * 0.12, BOX_Z0 - d];
-                if (c.wall === 'front') return [sPos + xShift, yMid + d * 0.12, BOX_Z1 + d];
-                if (c.wall === 'left')  return [-BOX_HALF_W + xShift - d, yMid + d * 0.12, sPos];
-                return [BOX_HALF_W + xShift + d, yMid + d * 0.12, sPos];
+                if (c.wall === 'rear')  return [sPos + xShift, yMid + d * 0.12, bxFlow.z0 - d];
+                if (c.wall === 'front') return [sPos + xShift, yMid + d * 0.12, bxFlow.z1 + d];
+                if (c.wall === 'left')  return [bxFlow.x0 + xShift - d, yMid + d * 0.12, sPos];
+                return [bxFlow.x1 + xShift + d, yMid + d * 0.12, sPos];
               }, phase, flowSign > 0 ? '56, 189, 248' : '244, 63, 94', 0.9);
             }
           }
@@ -3534,6 +4175,7 @@
       let downX = 0, downY = 0, lastPtrX = 0, lastPtrY = 0, totalMoveDist = 0;
       let downHit = null, dragPartInfo = null;
       let grabOffsetX = 0, grabOffsetZ = 0, grabOffsetS = 0, grabOffsetElev = 0;
+      let dragStartHeightMm = 0, dragHeightScale = 1;
 
       function hitTestCanvas(clientX, clientY) {
         const rect = viewportWrap.getBoundingClientRect();
@@ -3557,6 +4199,9 @@
         if (hit.isCutout) {
           return intersectWallPlane(ray, hit.wall, hit.wallCoord);
         }
+        if (hit.sloped && hit.basis && hit.anchorPoint) {
+          return intersectRoofPlane(ray, { basis: hit.basis, planeOrigin: hit.anchorPoint });
+        }
         if (hit.sloped) {
           return intersectSlopedPlane(ray, hit.yBaseAtZ0, hit.zRef, hit.sinT, hit.cosT);
         }
@@ -3573,9 +4218,14 @@
         }
         if (partId === 'pod') {
           const sx = state.pod.side === 'left' ? -1 : 1;
-          const hw = state.enclosureMode === 'sealed' ? BOX_HALF_W : CANOPY_HALF_W;
-          return { x: sx * (hw + state.explode * lateralFactor), z: state.pod.z };
+          const bx = getBoxBounds();
+          const wallX = state.enclosureMode === 'sealed' ? (sx < 0 ? bx.x0 : bx.x1) : (sx * CANOPY_HALF_W);
+          return { x: wallX + sx * state.explode * lateralFactor, z: state.pod.z };
         }
+        if (partId === 'box_left') return { x: getBoxBounds().x0 - state.explode * 28, z: getBoxBounds().zMid };
+        if (partId === 'box_right') return { x: getBoxBounds().x1 + state.explode * 28, z: getBoxBounds().zMid };
+        if (partId === 'box_rear') return { x: getBoxBounds().xMid, z: getBoxBounds().z0 };
+        if (partId === 'box_front') return { x: getBoxBounds().xMid, z: getBoxBounds().z1 };
         if (partId === 'legs_rear') return { x: 0, z: state.legsZ.rear };
         if (partId === 'legs_front') return { x: 0, z: state.legsZ.front };
         return { x: 0, z: 0 };
@@ -3591,25 +4241,39 @@
 
         if (state.toolMode === 'move' && hit) {
           selectPart(hit.id);
-          const pt = intersectPickablePlane(ray, hit);
-          if (pt) {
+          if (hit.isBoxHeight) {
             dragMode = 'part';
             dragPartInfo = hit;
-            if (hit.isCutout) {
-              const c = findCutout(hit.id);
-              const isZWall = hit.wall === 'rear' || hit.wall === 'front';
-              const worldS = isZWall ? (c.pos + hit.xShift) : c.pos;
-              grabOffsetS = worldS - pt.s;
-              grabOffsetElev = (hit.yWallBot + c.elev) - pt.y;
-            } else {
-              const origin = getPartWorldOrigin(hit.id);
-              grabOffsetX = origin.x - pt.x;
-              grabOffsetZ = origin.z - pt.z;
-            }
-            canvas.style.cursor = 'grabbing';
+            const rect = viewportWrap.getBoundingClientRect();
+            const frame = makeCameraFrame(rect.width, rect.height);
+            const proj = frame.project(hit.anchorWorld[0], hit.anchorWorld[1], hit.anchorWorld[2]);
+            dragHeightScale = (proj ? proj.scale : frame.focal / cam.dist) * Math.max(0.45, Math.abs(frame.cp));
+            const ch = getBoxCornerHeights();
+            dragStartHeightMm = hit.side === 'rear'
+              ? state.box.hRear
+              : (hit.side === 'front' ? state.box.hFront : (hit.side === 'left' ? ch.hLeft : ch.hRight));
+            canvas.style.cursor = 'ns-resize';
           } else {
-            dragMode = 'orbit';
-            canvas.style.cursor = 'grabbing';
+            const pt = intersectPickablePlane(ray, hit);
+            if (pt) {
+              dragMode = 'part';
+              dragPartInfo = hit;
+              if (hit.isCutout) {
+                const c = findCutout(hit.id);
+                const isZWall = hit.wall === 'rear' || hit.wall === 'front';
+                const worldS = isZWall ? (c.pos + hit.xShift) : c.pos;
+                grabOffsetS = worldS - pt.s;
+                grabOffsetElev = (hit.yWallBot + c.elev) - pt.y;
+              } else {
+                const origin = getPartWorldOrigin(hit.id);
+                grabOffsetX = origin.x - pt.x;
+                grabOffsetZ = origin.z - pt.z;
+              }
+              canvas.style.cursor = 'grabbing';
+            } else {
+              dragMode = 'orbit';
+              canvas.style.cursor = 'grabbing';
+            }
           }
         } else {
           dragMode = 'orbit';
@@ -3622,7 +4286,9 @@
         if (!dragMode) {
           const { hit } = hitTestCanvas(e.clientX, e.clientY);
           state.hoveredPart = hit ? hit.id : null;
-          canvas.style.cursor = hit ? (state.toolMode === 'move' ? 'move' : 'pointer') : 'grab';
+          canvas.style.cursor = hit
+            ? (state.toolMode === 'move' ? (hit.isBoxHeight ? 'ns-resize' : 'move') : 'pointer')
+            : 'grab';
           return;
         }
 
@@ -3633,32 +4299,43 @@
         lastPtrY = e.clientY;
 
         if (dragMode === 'part' && dragPartInfo) {
-          const rect = viewportWrap.getBoundingClientRect();
-          const frame = makeCameraFrame(rect.width, rect.height);
-          const ray = frame.screenRay(e.clientX - rect.left, e.clientY - rect.top);
-          const pt = intersectPickablePlane(ray, dragPartInfo);
-          if (pt) {
-            if (dragPartInfo.isCutout) {
-              const c = findCutout(dragPartInfo.id);
-              if (c) {
-                const isZWall = dragPartInfo.wall === 'rear' || dragPartInfo.wall === 'front';
-                c.pos = pt.s + grabOffsetS - (isZWall ? dragPartInfo.xShift : 0);
-                let newElev = (pt.y + grabOffsetElev) - dragPartInfo.yWallBot;
-                c.elev = newElev < 3 ? 0 : newElev;
-                clampCutout(c);
+          if (dragPartInfo.isBoxHeight) {
+            const deltaMm = (downY - e.clientY) / (dragHeightScale || 1);
+            setSideHeight(dragPartInfo.side, dragStartHeightMm + deltaMm);
+            clampAllParts();
+            refreshAllUI();
+          } else {
+            const rect = viewportWrap.getBoundingClientRect();
+            const frame = makeCameraFrame(rect.width, rect.height);
+            const ray = frame.screenRay(e.clientX - rect.left, e.clientY - rect.top);
+            const pt = intersectPickablePlane(ray, dragPartInfo);
+            if (pt) {
+              if (dragPartInfo.isCutout) {
+                const c = findCutout(dragPartInfo.id);
+                if (c) {
+                  const isZWall = dragPartInfo.wall === 'rear' || dragPartInfo.wall === 'front';
+                  c.pos = pt.s + grabOffsetS - (isZWall ? dragPartInfo.xShift : 0);
+                  let newElev = (pt.y + grabOffsetElev) - dragPartInfo.yWallBot;
+                  c.elev = newElev < 3 ? 0 : newElev;
+                  clampCutout(c);
+                  refreshAllUI();
+                }
+              } else {
+                let targetX = pt.x + grabOffsetX;
+                const targetZ = pt.z + grabOffsetZ;
+                if (dragPartInfo.id.startsWith('fan')) {
+                  const f = state.fans[Number(dragPartInfo.id.slice(3))];
+                  const sx = f.side === 'left' ? -1 : 1;
+                  const lateralFactor = state.enclosureMode === 'sealed' ? 28 : 32;
+                  targetX -= sx * state.explode * lateralFactor;
+                } else if (dragPartInfo.id === 'box_left') {
+                  targetX += state.explode * 28;
+                } else if (dragPartInfo.id === 'box_right') {
+                  targetX -= state.explode * 28;
+                }
+                setPartCoords(dragPartInfo.id, targetX, targetZ);
                 refreshAllUI();
               }
-            } else {
-              let targetX = pt.x + grabOffsetX;
-              const targetZ = pt.z + grabOffsetZ;
-              if (dragPartInfo.id.startsWith('fan')) {
-                const f = state.fans[Number(dragPartInfo.id.slice(3))];
-                const sx = f.side === 'left' ? -1 : 1;
-                const lateralFactor = state.enclosureMode === 'sealed' ? 28 : 32;
-                targetX -= sx * state.explode * lateralFactor;
-              }
-              setPartCoords(dragPartInfo.id, targetX, targetZ);
-              refreshAllUI();
             }
           }
         } else if (dragMode === 'orbit') {
@@ -3735,6 +4412,30 @@
       const specHalfSize = document.getElementById('specHalfSize');
       const specJoint = document.getElementById('specJoint');
       const specSideGap = document.getElementById('specSideGap');
+      const specBedBadge = document.getElementById('specBedBadge');
+
+      const valBoxSizeSummary = document.getElementById('valBoxSizeSummary');
+      const chkSyncLR = document.getElementById('chkSyncLR');
+      const chkSyncFB = document.getElementById('chkSyncFB');
+      const chkSyncHeightLR = document.getElementById('chkSyncHeightLR');
+      const sliderBoxX0 = document.getElementById('sliderBoxX0');
+      const valBoxX0 = document.getElementById('valBoxX0');
+      const sliderBoxX1 = document.getElementById('sliderBoxX1');
+      const valBoxX1 = document.getElementById('valBoxX1');
+      const sliderBoxZ0 = document.getElementById('sliderBoxZ0');
+      const valBoxZ0 = document.getElementById('valBoxZ0');
+      const sliderBoxZ1 = document.getElementById('sliderBoxZ1');
+      const valBoxZ1 = document.getElementById('valBoxZ1');
+      const sliderBoxHRear = document.getElementById('sliderBoxHRear');
+      const valBoxHRear = document.getElementById('valBoxHRear');
+      const sliderBoxHFront = document.getElementById('sliderBoxHFront');
+      const valBoxHFront = document.getElementById('valBoxHFront');
+      const sliderBoxHLeft = document.getElementById('sliderBoxHLeft');
+      const valBoxHLeft = document.getElementById('valBoxHLeft');
+      const sliderBoxHRight = document.getElementById('sliderBoxHRight');
+      const valBoxHRight = document.getElementById('valBoxHRight');
+      const valBoxSlopes = document.getElementById('valBoxSlopes');
+      const btnResetBox = document.getElementById('btnResetBox');
 
       const partChips = document.querySelectorAll('.part-chip');
       const legChips = document.querySelectorAll('.leg-chip');
@@ -3839,24 +4540,76 @@
         legChips.forEach((c) => c.classList.toggle('hidden', isSealed));
         if (isSealed && (state.selectedPart === 'legs_rear' || state.selectedPart === 'legs_front')) {
           state.selectedPart = 'ssd';
+        } else if (!isSealed && state.selectedPart && state.selectedPart.startsWith('box_')) {
+          state.selectedPart = 'ssd';
         }
+
+        if (isSealed) clampBoxState();
+        const bx = getBoxBounds();
+        const ch = getBoxCornerHeights();
 
         const tiltDirLabel = state.boxTilt < 0 ? ' (Cao phía sau)' : (state.boxTilt > 0 ? ' (Cao phía trước)' : ' (Phẳng)');
         valTilt.textContent = (state.boxTilt > 0 ? '+' : '') + state.boxTilt + '°' + tiltDirLabel;
         sliderTilt.value = state.boxTilt;
+        sliderHeight.value = state.canopyHeight;
         chkDivider.checked = state.divider;
         chkXray.checked = state.xrayShell;
 
+        valBoxSizeSummary.textContent = bx.w + ' × ' + bx.d + ' mm';
+        chkSyncLR.checked = !!state.box.syncLR;
+        chkSyncFB.checked = !!state.box.syncFB;
+        chkSyncHeightLR.checked = !!state.box.syncHeightLR;
+        sliderBoxX0.value = bx.x0;
+        valBoxX0.textContent = String(bx.x0);
+        sliderBoxX1.value = bx.x1;
+        valBoxX1.textContent = (bx.x1 >= 0 ? '+' : '') + bx.x1;
+        sliderBoxZ0.value = bx.z0;
+        valBoxZ0.textContent = String(bx.z0);
+        sliderBoxZ1.value = bx.z1;
+        valBoxZ1.textContent = (bx.z1 >= 0 ? '+' : '') + bx.z1;
+
+        const rHRear = Math.round(ch.hRear);
+        const rHFront = Math.round(ch.hFront);
+        const rHLeft = Math.round(ch.hLeft);
+        const rHRight = Math.round(ch.hRight);
+        sliderBoxHRear.value = rHRear;
+        valBoxHRear.textContent = rHRear + ' mm';
+        sliderBoxHFront.value = rHFront;
+        valBoxHFront.textContent = rHFront + ' mm';
+        sliderBoxHLeft.value = rHLeft;
+        valBoxHLeft.textContent = rHLeft + ' mm';
+        sliderBoxHRight.value = rHRight;
+        valBoxHRight.textContent = rHRight + ' mm';
+
+        const degZ = (Math.atan((state.box.hFront - state.box.hRear) / bx.d) * 180) / Math.PI;
+        const degX = (Math.atan(ch.sDelta / bx.w) * 180) / Math.PI;
+        valBoxSlopes.textContent = 'Sau–Trước: ' + (degZ > 0 ? '+' : '') + degZ.toFixed(1) + '° · Trái–Phải: ' + (degX > 0 ? '+' : '') + degX.toFixed(1) + '°';
+
         if (isSealed) {
-          specFootprint.textContent = '332 × 206 mm (Hộp kín)';
-          specHalfSize.textContent = '184 × 206 mm (Trái + mộng)';
-          specJoint.textContent = '3 mộng mái + khóa sau (hở ' + JOINT_TOL + ' mm)';
+          const dovZs = getDovetailZs();
+          const leftHalfW = Math.round((bx.seamX - bx.x0) + DOVETAIL_DEPTH + 8);
+          const rightHalfW = Math.round((bx.x1 - bx.seamX) + 8);
+          const maxHalfW = Math.max(leftHalfW, rightHalfW);
+          const tiltZRad = Math.atan((state.box.hFront - state.box.hRear) / bx.d);
+          const maxHCorner = Math.max(ch.hRear, ch.hFront) + Math.abs(ch.sDelta) * 0.5 + PLATE_THICK;
+          const maxHalfY = Math.round(Math.max(bx.d, bx.d * Math.cos(tiltZRad) + maxHCorner * Math.abs(Math.sin(tiltZRad))));
+          const fitsBed = maxHalfW <= 220 && maxHalfY <= 220;
+
+          specFootprint.textContent = bx.w + ' × ' + bx.d + ' mm (Hộp kín)';
+          specHalfSize.textContent = maxHalfW + ' × ' + maxHalfY + ' mm (' + (leftHalfW >= rightHalfW ? 'Trái + mộng' : 'Phải') + ')';
+          specJoint.textContent = dovZs.length + ' mộng mái (X=' + (bx.seamX >= 0 ? '+' : '') + bx.seamX + ') + khóa sau (' + JOINT_TOL + ' mm)';
           specSideGap.textContent = 'Thoáng 100% (4 khe zin)';
+          specBedBadge.textContent = fitsBed ? 'Vừa bàn 220×220' : 'Vượt bàn 220×220!';
+          specBedBadge.className = fitsBed
+            ? 'px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-xs font-medium'
+            : 'px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-500 border border-rose-500/30 text-xs font-medium';
         } else {
           specFootprint.textContent = '396 × 202 mm (Khung cầu)';
           specHalfSize.textContent = '208 × 202 × 4 mm (Trái + mộng)';
           specJoint.textContent = '3 mộng đuôi én (hở ' + JOINT_TOL + ' mm)';
           specSideGap.textContent = (state.legsZ.front - state.legsZ.rear - 16) + ' mm (Xả nóng)';
+          specBedBadge.textContent = 'Vừa bàn 220×220';
+          specBedBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-xs font-medium';
         }
       }
 
@@ -3912,9 +4665,15 @@
 
         inspectorEmptyHint.classList.add('hidden');
         inspectorTitle.textContent = meta.title;
-        inspectorCoords.textContent = meta.hasX
-          ? 'X: ' + (meta.x >= 0 ? '+' : '') + meta.x + ' · Z: ' + (meta.z >= 0 ? '+' : '') + meta.z + ' mm'
-          : 'Z: ' + (meta.z >= 0 ? '+' : '') + meta.z + ' mm';
+        if (meta.isHeight) {
+          inspectorCoords.textContent = 'Cao thành: ' + meta.z + ' mm';
+        } else {
+          inspectorCoords.textContent = meta.hasX && meta.hasZ
+            ? 'X: ' + (meta.x >= 0 ? '+' : '') + meta.x + ' · Z: ' + (meta.z >= 0 ? '+' : '') + meta.z + ' mm'
+            : (meta.hasX
+              ? 'X: ' + (meta.x >= 0 ? '+' : '') + meta.x + ' mm'
+              : 'Z: ' + (meta.z >= 0 ? '+' : '') + meta.z + ' mm');
+        }
 
         if (meta.hasX) {
           rowAxisX.classList.remove('hidden');
@@ -3931,7 +4690,9 @@
           sliderPartZ.min = meta.minZ;
           sliderPartZ.max = meta.maxZ;
           sliderPartZ.value = meta.z;
-          valPartZ.textContent = (meta.z >= 0 ? '+' : '') + meta.z + ' mm';
+          valPartZ.textContent = meta.isHeight
+            ? (meta.z + ' mm')
+            : ((meta.z >= 0 ? '+' : '') + meta.z + ' mm');
         } else {
           rowAxisZ.classList.add('hidden');
         }
@@ -4026,6 +4787,9 @@
       function buildExportConfig() {
         const opt = evaluateOptimization();
         const clr = opt.ssdClearanceDetails || getSsdClearanceDetails();
+        const bx = getBoxBounds();
+        const ch = getBoxCornerHeights();
+        const dovZs = getDovetailZs();
         return {
           schema: 'ideapad-4fan-v1',
           laptop: 'IdeaPad Gaming 3 15IAH7 (82S9)',
@@ -4037,6 +4801,19 @@
           standoffs: !!state.standoffs,
           openBottom: !!state.openBottom,
           podEnabled: !!state.podEnabled,
+          box: {
+            x0: bx.x0,
+            x1: bx.x1,
+            z0: bx.z0,
+            z1: bx.z1,
+            hRear: Math.round(ch.hRear),
+            hFront: Math.round(ch.hFront),
+            hLeft: Math.round(ch.hLeft),
+            hRight: Math.round(ch.hRight),
+            syncLR: !!state.box.syncLR,
+            syncFB: !!state.box.syncFB,
+            syncHeightLR: !!state.box.syncHeightLR
+          },
           ssd: {
             x: Math.round(state.ssd.x),
             z: Math.round(state.ssd.z),
@@ -4068,8 +4845,9 @@
           })),
           joint: {
             type: 'dovetail',
-            count: DOVETAIL_ZS.length,
-            ys: DOVETAIL_ZS.slice(),
+            count: dovZs.length,
+            ys: dovZs.slice(),
+            seamX: bx.seamX,
             depthMm: DOVETAIL_DEPTH,
             neckMm: DOVETAIL_NECK,
             headMm: DOVETAIL_HEAD,
@@ -4091,10 +4869,16 @@
       }
 
       function buildOpenScadSource() {
+        const bx = getBoxBounds();
+        const ch = getBoxCornerHeights();
+        const dovZs = state.enclosureMode === 'sealed' ? getDovetailZs() : [-88, -7, 74];
         const gp0 = getRoofGeometryParams(0);
         const midH = state.enclosureMode === 'sealed'
-          ? Number((gp0.yBaseAtZ0 - gp0.yGasketTop).toFixed(2))
+          ? Number(ch.hMid.toFixed(2))
           : Number(Math.max(16, state.canopyHeight - ((state.standoffs ? 8 : 0) + LAPTOP_H + 4)).toFixed(2));
+        const slopeX = state.enclosureMode === 'sealed' ? Number(gp0.slopeX.toFixed(6)) : 0;
+        const slopeY = state.enclosureMode === 'sealed' ? Number(gp0.slopeZ.toFixed(6)) : 0;
+        const seamX = state.enclosureMode === 'sealed' ? bx.seamX : 0;
         const fansList = state.fans
           .map((f, idx) => '  [' + Math.round(f.cx) + ', ' + Math.round(f.cz) + ']' + (idx < state.fans.length - 1 ? ',' : '') + ' // ' + f.id + ': ' + f.dir)
           .join('\n');
@@ -4109,7 +4893,7 @@
           '// Parametric 3D Printable Cooling Canopy — IdeaPad Gaming 3 15IAH7 (82S9)',
           '// Auto-generated 1:1 from live 3D viewer state (1 unit = 1 mm)',
           '// Coordinate mapping: X = width, Y = front(+) / rear(-), Z = height up',
-          '// Split halves interlock at X = 0 via 3 vertical-slide dovetails + rear key',
+          '// Split halves interlock at X = ' + seamX + ' via ' + dovZs.length + ' vertical-slide dovetails + rear key',
           '// ============================================================================',
           '',
           'part = "all"; // "all" | "left" | "right" | "divider" | "standoffs"',
@@ -4117,13 +4901,21 @@
           '$fn = 64;',
           '',
           'enclosure_mode = "' + state.enclosureMode + '"; // "sealed" | "open"',
-          'box_half_w = ' + BOX_HALF_W + ';',
-          'box_z0 = ' + BOX_Z0 + ';',
-          'box_z1 = ' + BOX_Z1 + ';',
+          'box_x0 = ' + bx.x0 + ';',
+          'box_x1 = ' + bx.x1 + ';',
+          'box_y0 = ' + bx.z0 + ';',
+          'box_y1 = ' + bx.z1 + ';',
+          'box_x_mid = (box_x0 + box_x1) / 2;',
+          'box_y_mid = (box_y0 + box_y1) / 2;',
+          'seam_x = ' + seamX + ';',
           'wall_t = 3.2;',
           'plate_t = ' + PLATE_THICK + ';',
-          'box_tilt = ' + Math.round(state.boxTilt) + '; // deg (negative = rear higher)',
           'mid_h = ' + midH + ';',
+          'slope_x = ' + slopeX + '; // dZ/dX (right - left) / width',
+          'slope_y = ' + slopeY + '; // dZ/dY (front - rear) / depth',
+          'roof_n_len = sqrt(1 + slope_x * slope_x + slope_y * slope_y);',
+          'tilt_x_deg = atan2(slope_y, sqrt(1 + slope_x * slope_x));',
+          'tilt_y_deg = -atan(slope_x);',
           'canopy_h = ' + Math.round(state.canopyHeight) + ';',
           'bridge_half_w = ' + CANOPY_HALF_W + ';',
           'bridge_z0 = ' + CANOPY_Z_MIN + ';',
@@ -4139,7 +4931,7 @@
           'dovetail_neck = ' + DOVETAIL_NECK + ';',
           'dovetail_head = ' + DOVETAIL_HEAD + ';',
           'dovetail_rib_h = ' + DOVETAIL_RIB_H + ';',
-          'dovetail_ys = [' + DOVETAIL_ZS.join(', ') + '];',
+          'dovetail_ys = [' + dovZs.join(', ') + '];',
           '',
           'fan_bore_d = ' + (FAN_BORE_R * 2) + ';',
           'fan_pitch = ' + FAN_PITCH + ';',
@@ -4155,18 +4947,24 @@
           cutoutsList,
           '];',
           '',
-          'function roof_z(y) = mid_h + y * tan(box_tilt);',
+          'function roof_z(x, y) = mid_h + (x - box_x_mid) * slope_x + (y - box_y_mid) * slope_y;',
+          '',
+          'module roof_halfspace_below(z_at_mid) {',
+          '  translate([box_x_mid, box_y_mid, z_at_mid])',
+          '    rotate([tilt_x_deg, tilt_y_deg, 0])',
+          '      translate([-(box_x1 - box_x0) - 60, -(box_y1 - box_y0) - 60, -400])',
+          '        cube([(box_x1 - box_x0) * 2 + 120, (box_y1 - box_y0) * 2 + 120, 400]);',
+          '}',
           '',
           'module fan_cutouts_at_roof(use_slope) {',
           '  for (f = fans) {',
-          '    fz = use_slope ? roof_z(f[1]) : canopy_h;',
-          '    ang = use_slope ? box_tilt : 0;',
+          '    fz = use_slope ? roof_z(f[0], f[1]) : canopy_h;',
           '    translate([f[0], f[1], fz])',
-          '      rotate([ang, 0, 0]) {',
-          '        cylinder(d = fan_bore_d, h = 40, center = true);',
+          '      rotate(use_slope ? [tilt_x_deg, tilt_y_deg, 0] : [0, 0, 0]) {',
+          '        cylinder(d = fan_bore_d, h = 44, center = true);',
           '        for (sx = [-1, 1], sy = [-1, 1])',
           '          translate([sx * fan_pitch / 2, sy * fan_pitch / 2, 0])',
-          '            cylinder(d = m4_hole_d, h = 40, center = true);',
+          '            cylinder(d = m4_hole_d, h = 44, center = true);',
           '      }',
           '  }',
           '}',
@@ -4174,45 +4972,48 @@
           'module wall_cutouts() {',
           '  for (c = cutouts) {',
           '    w = c[0]; pos = c[1]; cw = c[2]; ch = c[3]; elev = c[4];',
-          '    top_lim = (w == "rear" ? roof_z(box_z0) : (w == "front" ? roof_z(box_z1) : min(roof_z(pos - cw / 2), roof_z(pos + cw / 2)))) - 3;',
+          '    top_lim = (w == "rear"',
+          '      ? min(roof_z(pos - cw / 2, box_y0), roof_z(pos + cw / 2, box_y0))',
+          '      : (w == "front"',
+          '        ? min(roof_z(pos - cw / 2, box_y1), roof_z(pos + cw / 2, box_y1))',
+          '        : (w == "left"',
+          '          ? min(roof_z(box_x0, pos - cw / 2), roof_z(box_x0, pos + cw / 2))',
+          '          : min(roof_z(box_x1, pos - cw / 2), roof_z(box_x1, pos + cw / 2))))) - 3;',
           '    eff_top = min(elev + ch, top_lim);',
           '    if (eff_top > elev + 0.5) {',
           '      cut_z0 = (elev == 0) ? -2 : elev;',
           '      cut_h = (elev == 0) ? (eff_top + 2) : (eff_top - elev);',
           '      if (w == "rear")',
-          '        translate([pos - cw / 2, box_z0 - 2, cut_z0]) cube([cw, wall_t + 12, cut_h]);',
+          '        translate([pos - cw / 2, box_y0 - 2, cut_z0]) cube([cw, wall_t + 12, cut_h]);',
           '      else if (w == "front")',
-          '        translate([pos - cw / 2, box_z1 - wall_t - 4, cut_z0]) cube([cw, wall_t + 6, cut_h]);',
+          '        translate([pos - cw / 2, box_y1 - wall_t - 4, cut_z0]) cube([cw, wall_t + 6, cut_h]);',
           '      else if (w == "left")',
-          '        translate([-box_half_w - 2, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);',
+          '        translate([box_x0 - 2, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);',
           '      else',
-          '        translate([box_half_w - wall_t - 4, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);',
+          '        translate([box_x1 - wall_t - 4, pos - cw / 2, cut_z0]) cube([wall_t + 6, cw, cut_h]);',
           '    }',
           '  }',
           '}',
           '',
           'module dovetail_spine_pads() {',
           '  intersection() {',
-          '    union() {',
-          '      for (yc = dovetail_ys)',
-          '        translate([0, 0, mid_h + 0.5])',
-          '          rotate([box_tilt, 0, 0])',
-          '            translate([-4, yc / cos(box_tilt) - (dovetail_head / 2 + 5) / cos(box_tilt), -dovetail_rib_h - 0.5])',
-          '              cube([dovetail_depth + 10, (dovetail_head + 10) / cos(box_tilt), dovetail_rib_h + 1]);',
+          '    difference() {',
+          '      roof_halfspace_below(mid_h + 0.5 * roof_n_len);',
+          '      roof_halfspace_below(mid_h - dovetail_rib_h * roof_n_len);',
           '    }',
-          '    translate([-box_half_w + 0.5, box_z0 + wall_t - 0.5, 1])',
-          '      cube([(box_half_w - 0.5) * 2, (box_z1 - box_z0) - wall_t * 2 + 1, mid_h + 140]);',
+          '    for (yc = dovetail_ys)',
+          '      translate([seam_x - 4, yc - (dovetail_head / 2 + 5), 1])',
+          '        cube([dovetail_depth + 10, dovetail_head + 10, mid_h + 220]);',
+          '    translate([box_x0 + 0.5, box_y0 + wall_t - 0.5, 1])',
+          '      cube([(box_x1 - box_x0) - 1.0, (box_y1 - box_y0) - wall_t * 2 + 1, mid_h + 220]);',
           '  }',
           '}',
           '',
           'module rear_seam_boss() {',
           '  intersection() {',
-          '    translate([-2, box_z0 + wall_t - 0.5, 0])',
-          '      cube([12, 8.5, mid_h + 140]);',
-          '    translate([0, 0, mid_h + 0.5])',
-          '      rotate([box_tilt, 0, 0])',
-          '        translate([-box_half_w - 5, -220, -320])',
-          '          cube([box_half_w * 2 + 10, 440, 320]);',
+          '    translate([seam_x - 2, box_y0 + wall_t - 0.5, 0])',
+          '      cube([12, 8.5, mid_h + 220]);',
+          '    roof_halfspace_below(mid_h + 0.5 * roof_n_len);',
           '  }',
           '}',
           '',
@@ -4228,26 +5029,21 @@
           '      difference() {',
           '        union() {',
           '          intersection() {',
-          '            translate([-box_half_w, box_z0, 0])',
-          '              cube([box_half_w * 2, box_z1 - box_z0, mid_h + 140]);',
-          '            translate([0, 0, mid_h + plate_t / cos(box_tilt)])',
-          '              rotate([box_tilt, 0, 0])',
-          '                translate([-box_half_w - 5, -220, -320])',
-          '                  cube([box_half_w * 2 + 10, 440, 320]);',
+          '            translate([box_x0, box_y0, 0])',
+          '              cube([box_x1 - box_x0, box_y1 - box_y0, mid_h + 220]);',
+          '            roof_halfspace_below(mid_h + plate_t * roof_n_len);',
           '          }',
           '          // 4 Flush Retention Clip Flanges at Base (Z = 0..4)',
-          '          for (sx = [-1, 1], cy = [-55, 45])',
-          '            translate([sx < 0 ? (-box_half_w - 8) : box_half_w, cy - 8, 0])',
-          '              cube([8, 16, 4]);',
+          '          for (cy = [-55, 45]) {',
+          '            translate([box_x0 - 8, cy - 8, 0]) cube([8, 16, 4]);',
+          '            translate([box_x1, cy - 8, 0]) cube([8, 16, 4]);',
+          '          }',
           '        }',
           '        // Hollow inner plenum',
           '        intersection() {',
-          '          translate([-box_half_w + wall_t, box_z0 + wall_t, -2])',
-          '            cube([(box_half_w - wall_t) * 2, (box_z1 - box_z0) - wall_t * 2, mid_h + 140]);',
-          '          translate([0, 0, mid_h])',
-          '            rotate([box_tilt, 0, 0])',
-          '              translate([-box_half_w - 5, -220, -320])',
-          '                cube([box_half_w * 2 + 10, 440, 320]);',
+          '          translate([box_x0 + wall_t, box_y0 + wall_t, -2])',
+          '            cube([(box_x1 - box_x0) - wall_t * 2, (box_y1 - box_y0) - wall_t * 2, mid_h + 220]);',
+          '          roof_halfspace_below(mid_h);',
           '        }',
           '      }',
           '      dovetail_spine_pads();',
@@ -4260,12 +5056,9 @@
           '',
           'module divider_plate() {',
           '  intersection() {',
-          '    translate([-box_half_w + wall_t - 0.5, divider_y - wall_t / 2, 0])',
-          '      cube([(box_half_w - wall_t) * 2 + 1, wall_t, mid_h + 140]);',
-          '    translate([0, 0, mid_h + 0.5])',
-          '      rotate([box_tilt, 0, 0])',
-          '        translate([-box_half_w - 5, -220, -320])',
-          '          cube([box_half_w * 2 + 10, 440, 320]);',
+          '    translate([box_x0 + wall_t - 0.5, divider_y - wall_t / 2, 0])',
+          '      cube([(box_x1 - box_x0) - wall_t * 2 + 1, wall_t, mid_h + 220]);',
+          '    roof_halfspace_below(mid_h + 0.5 * roof_n_len);',
           '  }',
           '}',
           '',
@@ -4309,11 +5102,11 @@
           'module left_mask_2d(expand = 0) {',
           '  offset(delta = expand) {',
           '    union() {',
-          '      translate([-500, -500]) square([500, 1000]);',
+          '      translate([seam_x - 500, -500]) square([500, 1000]);',
           '      for (yc = dovetail_ys)',
-          '        dovetail_2d(yc, dovetail_depth, dovetail_neck, dovetail_head);',
+          '        translate([seam_x, 0]) dovetail_2d(yc, dovetail_depth, dovetail_neck, dovetail_head);',
           '      if (enclosure_mode == "sealed")',
-          '        translate([-0.5, box_z0 + 1.4]) square([6.5, wall_t + 4.0]);',
+          '        translate([seam_x - 0.5, box_y0 + 1.4]) square([6.5, wall_t + 4.0]);',
           '    }',
           '  }',
           '}',
@@ -4321,7 +5114,7 @@
           'module left_half() {',
           '  intersection() {',
           '    assembly_body();',
-          '    linear_extrude(height = 500, center = true)',
+          '    linear_extrude(height = 600, center = true)',
           '      left_mask_2d(0);',
           '  }',
           '}',
@@ -4329,7 +5122,7 @@
           'module right_half() {',
           '  difference() {',
           '    assembly_body();',
-          '    linear_extrude(height = 500, center = true)',
+          '    linear_extrude(height = 600, center = true)',
           '      left_mask_2d(joint_tol);',
           '  }',
           '}',
@@ -4337,9 +5130,11 @@
           'module orient_for_print() {',
           '  if (print_orientation) {',
           '    if (enclosure_mode == "sealed")',
-          '      rotate([180 - box_tilt, 0, 0])',
-          '        translate([0, 0, -(mid_h + plate_t / cos(box_tilt))])',
-          '          children();',
+          '      rotate([180, 0, 0])',
+          '        rotate([-tilt_x_deg, 0, 0])',
+          '          rotate([0, -tilt_y_deg, 0])',
+          '            translate([-box_x_mid, -box_y_mid, -(mid_h + plate_t * roof_n_len)])',
+          '              children();',
           '    else',
           '      rotate([180, 0, 0])',
           '        translate([0, 0, -(canopy_h + plate_t)])',
@@ -4459,6 +5254,30 @@
         if (typeof data.standoffs === 'boolean') state.standoffs = data.standoffs;
         if (typeof data.openBottom === 'boolean') state.openBottom = data.openBottom;
         if (typeof data.podEnabled === 'boolean') state.podEnabled = data.podEnabled;
+
+        if (data.box && typeof data.box === 'object') {
+          if (Number.isFinite(Number(data.box.x0))) state.box.x0 = Number(data.box.x0);
+          if (Number.isFinite(Number(data.box.x1))) state.box.x1 = Number(data.box.x1);
+          if (Number.isFinite(Number(data.box.z0))) state.box.z0 = Number(data.box.z0);
+          if (Number.isFinite(Number(data.box.z1))) state.box.z1 = Number(data.box.z1);
+          if (Number.isFinite(Number(data.box.hRear))) state.box.hRear = Number(data.box.hRear);
+          if (Number.isFinite(Number(data.box.hFront))) state.box.hFront = Number(data.box.hFront);
+          if (typeof data.box.syncLR === 'boolean') state.box.syncLR = data.box.syncLR;
+          if (typeof data.box.syncFB === 'boolean') state.box.syncFB = data.box.syncFB;
+          if (typeof data.box.syncHeightLR === 'boolean') state.box.syncHeightLR = data.box.syncHeightLR;
+          if (Number.isFinite(Number(data.box.hLeft)) && Number.isFinite(Number(data.box.hRight))) {
+            state.box.sideTiltH = state.box.syncHeightLR ? 0 : (Number(data.box.hRight) - Number(data.box.hLeft));
+          } else if (Number.isFinite(Number(data.box.sideTiltH))) {
+            state.box.sideTiltH = state.box.syncHeightLR ? 0 : Number(data.box.sideTiltH);
+          }
+          clampBoxState();
+        } else {
+          state.box = createDefaultBox();
+          syncBoxFromTiltAndHeight(
+            Number.isFinite(Number(tiltVal)) ? state.boxTilt : undefined,
+            Number.isFinite(Number(heightVal)) ? state.canopyHeight : undefined
+          );
+        }
 
         if (data.ssd && typeof data.ssd === 'object') {
           if (Number.isFinite(Number(data.ssd.x))) state.ssd.x = Number(data.ssd.x);
@@ -4653,7 +5472,55 @@
       });
 
       sliderTilt.addEventListener('input', () => {
-        state.boxTilt = Number(sliderTilt.value);
+        const v = Number(sliderTilt.value);
+        if (state.enclosureMode === 'sealed') {
+          syncBoxFromTiltAndHeight(v, undefined);
+          clampAllParts();
+        } else {
+          state.boxTilt = v;
+        }
+        refreshAllUI();
+      });
+
+      chkSyncLR.addEventListener('change', (e) => {
+        state.box.syncLR = e.target.checked;
+        if (state.box.syncLR) {
+          const half = Math.max(98, Math.min(190, Math.round((state.box.x1 - state.box.x0) * 0.5)));
+          state.box.x0 = -half;
+          state.box.x1 = half;
+          clampBoxState();
+          clampAllParts();
+        }
+        refreshAllUI();
+      });
+      chkSyncFB.addEventListener('change', (e) => {
+        state.box.syncFB = e.target.checked;
+        refreshAllUI();
+      });
+      chkSyncHeightLR.addEventListener('change', (e) => {
+        state.box.syncHeightLR = e.target.checked;
+        if (state.box.syncHeightLR) {
+          state.box.sideTiltH = 0;
+          clampBoxState();
+          clampAllParts();
+        }
+        refreshAllUI();
+      });
+
+      sliderBoxX0.addEventListener('input', () => { setBoxEdge('left', Number(sliderBoxX0.value)); refreshAllUI(); });
+      sliderBoxX1.addEventListener('input', () => { setBoxEdge('right', Number(sliderBoxX1.value)); refreshAllUI(); });
+      sliderBoxZ0.addEventListener('input', () => { setBoxEdge('rear', Number(sliderBoxZ0.value)); refreshAllUI(); });
+      sliderBoxZ1.addEventListener('input', () => { setBoxEdge('front', Number(sliderBoxZ1.value)); refreshAllUI(); });
+
+      sliderBoxHRear.addEventListener('input', () => { setSideHeight('rear', Number(sliderBoxHRear.value)); clampAllParts(); refreshAllUI(); });
+      sliderBoxHFront.addEventListener('input', () => { setSideHeight('front', Number(sliderBoxHFront.value)); clampAllParts(); refreshAllUI(); });
+      sliderBoxHLeft.addEventListener('input', () => { setSideHeight('left', Number(sliderBoxHLeft.value)); clampAllParts(); refreshAllUI(); });
+      sliderBoxHRight.addEventListener('input', () => { setSideHeight('right', Number(sliderBoxHRight.value)); clampAllParts(); refreshAllUI(); });
+
+      btnResetBox.addEventListener('click', () => {
+        state.box = createDefaultBox();
+        clampBoxState();
+        clampAllParts();
         refreshAllUI();
       });
       chkDivider.addEventListener('change', (e) => {
@@ -4684,19 +5551,22 @@
           state.enclosureMode = 'sealed';
           if (sc === 'all_in') {
             state.divider = false;
-            state.boxTilt = -10;
+            state.box = createDefaultBox();
+            syncBoxFromTiltAndHeight(-10, 77);
             state.fans = createDefaultFans();
             state.ssd = { x: 0, z: -56, rotated: false };
           } else if (sc === 'trap') {
             state.divider = false;
-            state.boxTilt = -10;
+            state.box = createDefaultBox();
+            syncBoxFromTiltAndHeight(-10, 77);
             state.fans = createDefaultFans();
             state.fans[2].dir = 'out';
             state.fans[3].dir = 'out';
             state.ssd = { x: 0, z: -56, rotated: false };
           } else if (sc === 'dual') {
             state.divider = true;
-            state.boxTilt = 10;
+            state.box = createDefaultBox();
+            syncBoxFromTiltAndHeight(10, 77);
             state.fans = createDefaultFans();
             state.fans[3].dir = 'out';
             state.ssd = { x: 0, z: 42, rotated: false };
@@ -4781,7 +5651,12 @@
       document.getElementById('btnExplodeMax').addEventListener('click', () => setExplodePct(100));
 
       sliderHeight.addEventListener('input', () => {
-        state.canopyHeight = Number(sliderHeight.value);
+        const hVal = Number(sliderHeight.value);
+        state.canopyHeight = hVal;
+        if (state.enclosureMode === 'sealed') {
+          syncBoxFromTiltAndHeight(undefined, hVal);
+          clampAllParts();
+        }
         refreshAllUI();
       });
 
@@ -4918,6 +5793,9 @@
             else if (e.key === 'ArrowDown') cutSel.elev -= step;
             clampCutout(cutSel);
             refreshAllUI();
+          } else if (state.selectedPart && state.selectedPart.startsWith('box_h_')) {
+            if (e.key === 'ArrowUp') nudgeSelected(0, step);
+            else if (e.key === 'ArrowDown') nudgeSelected(0, -step);
           } else {
             if (e.key === 'ArrowLeft') nudgeSelected(-step, 0);
             else if (e.key === 'ArrowRight') nudgeSelected(step, 0);
